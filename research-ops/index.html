@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="연구 요청의 상태, 결과 대조, 장애 이력을 가상 자료로 체험하는 웹 시제품">
+<meta name="robots" content="noindex,nofollow">
+<title>연구분석 운영 콘솔</title>
+<style>
+:root{--nav:#203443;--nav-bright:#314a5c;--ink:#1b2e3c;--muted:#52616b;--line:#d7dce0;--paper:#f3f4f5;--white:#fff;--accent:#20495f;--accent-soft:#e4f3ef;--warn:#8b590e;--warn-bg:#fbf0d8;--bad:#a23533;--bad-bg:#f9e7e5;--blue:#295e91;--blue-bg:#e9f1fb;--radius:4px;font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);color-scheme:light}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #298e82;outline-offset:3px}
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}.rail{background:var(--nav);color:#e9f3f5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:28px 18px 20px}.identity{display:flex;align-items:center;gap:12px;padding:0 8px}.mark{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;background:#e1ebf0;color:#203443;border-radius:3px;font-weight:850;font-size:19px;letter-spacing:-.08em}.identity strong{font-size:17px;letter-spacing:-.045em;display:block}.identity small{color:#bdd1d8;font-size:12px;display:block;margin-top:4px}
+.rail nav{display:grid;gap:6px;margin-top:45px}.nav-label{font-size:12px;color:#bfd0d7;padding:0 11px 4px}.navbtn{border:0;width:100%;text-align:left;display:flex;gap:11px;align-items:center;border-radius:3px;color:#d5e5e9;padding:12px;background:transparent;font-weight:650;font-size:15px}.navbtn[aria-pressed=true]{background:var(--nav-bright);box-shadow:inset 3px 0 #a7c3d4;color:#fff}.navbtn:hover{background:#284654}.nav-symbol{width:19px;height:19px;display:inline-grid;place-items:center;border:1px solid #a7c8ca;border-radius:5px;color:#bfe6e1;font-size:11px}
+.rail-bottom{margin-top:auto;border-top:1px solid #3c5663;padding:18px 8px 0}.rail-bottom strong{font-size:13px}.rail-bottom p{color:#bed0d6;font-size:12px;line-height:1.6;margin:6px 0 12px}.rail-bottom button{font-size:13px;color:#dcf0ee;background:transparent;border:1px solid #4b6570;border-radius:3px;padding:8px 10px}
+.view{min-width:0}.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.topbar span:first-child{font-size:14px;font-weight:740;color:#3b525c}.demo-label{font-size:13px;border-radius:3px;padding:3px 10px;border:1px solid #d7dce0;background:#f2f4f6;color:#43535f;font-weight:700}.main{max-width:1540px;margin:0 auto;padding:26px 30px 34px}.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 21px}.pagehead h1{line-height:1.18;font-size:30px;letter-spacing:-.05em;font-weight:800}.pagehead p{font-size:15px;color:var(--muted);line-height:1.55;margin-top:7px}
+.primary,.secondary{min-height:40px;border-radius:3px;padding:8px 13px;font-size:14px;font-weight:730;white-space:nowrap}.primary{background:var(--accent);border:1px solid var(--accent);color:white}.primary:hover{background:#17394c}.secondary{color:#24414b;border:1px solid #c9d7da;background:white}.secondary:hover{background:#f2f8f7}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:19px;border:1px solid var(--line);background:var(--line)}.metric{min-width:0;border:1px solid var(--line);background:#fff;border-radius:var(--radius);padding:11px 15px 10px;text-align:left;color:var(--ink);border:0;border-radius:0}.metric[aria-pressed=true]{box-shadow:inset 0 -2px #29566f;background:#f3f7f9}.metric-label{display:block;color:var(--muted);font-size:14px;font-weight:690}.metric strong{display:block;font-size:24px;letter-spacing:-.035em;line-height:1.2;margin:4px 0}.metric small{display:block;font-size:12px;color:var(--muted)}.metric[data-status=review] strong{color:var(--warn)}.metric[data-status=failed] strong{color:var(--bad)}
+.board{display:grid;grid-template-columns:minmax(0,1.27fr) minmax(340px,1fr);gap:16px;align-items:start}.panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.panel-head{padding:15px 16px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}.panel-head h2{font-size:18px;letter-spacing:-.045em}.panel-head small{font-size:13px;color:var(--muted)}
+.tools{padding:11px 15px;display:flex;gap:8px;align-items:center}.tools input,.tools select{height:37px;border:1px solid #cddadc;border-radius:3px;background:white;color:var(--ink);padding:0 9px;font-size:14px;min-width:0}.tools input{flex:1}.tools select{width:117px;appearance:none;padding-right:23px;background-image:linear-gradient(45deg,transparent 50%,#55717a 50%),linear-gradient(135deg,#55717a 50%,transparent 50%);background-position:calc(100% - 13px) 15px,calc(100% - 9px) 15px;background-size:4px 4px;background-repeat:no-repeat}.scroll{overflow:auto}.request-table{width:100%;border-collapse:collapse;min-width:435px;table-layout:fixed}.request-table th{background:#f0f2f4;color:#405963;text-align:left;font-size:13px;padding:10px 8px;border-bottom:1px solid var(--line);font-weight:720}.request-table td{font-size:14px;line-height:1.25;padding:10px 8px;border-bottom:1px solid #e9efef;vertical-align:middle}.request-table th:first-child,.request-table td:first-child{padding-left:15px}.request-table tr:last-child td{border-bottom:0}.request-table th:first-child{width:47%}.request-table th:nth-child(2){width:19%}.request-table th:nth-child(3){width:19%}.request-table tr.selected td{background:#e9f0f5}.request-table tr.selected td:first-child{box-shadow:inset 3px 0 #365b73}.rowbtn{border:0;background:transparent;text-align:left;padding:0;color:var(--ink);width:100%}.rowbtn strong{display:block;font-size:14px;letter-spacing:-.035em;overflow-wrap:anywhere}.rowbtn span{display:block;font-size:12px;margin-top:3px;color:#49616a;font-variant-numeric:tabular-nums}.rowbtn:hover strong{text-decoration:underline}.short-date{font-size:12px;color:#4d6470;white-space:nowrap}.chip{display:inline-flex;align-items:center;border-radius:5px;padding:3px 6px;font-size:12px;font-weight:750;white-space:nowrap}.done{color:#115e52;background:#e0f2ed}.review{color:var(--warn);background:var(--warn-bg)}.failed{color:var(--bad);background:var(--bad-bg)}.running{color:var(--blue);background:var(--blue-bg)}
+.detail{padding:15px 15px 14px}.detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.detail-top h2{font-size:20px;letter-spacing:-.05em;line-height:1.26}.req-key{font-size:12px;font-variant-numeric:tabular-nums;color:#4e6870;display:block;margin-top:4px}.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:0;list-style:none;border-bottom:1px solid var(--line);margin:14px 0 12px}.steps li{font-size:13px;color:#4f656e;padding:8px 3px 9px;text-align:center;border-bottom:2px solid transparent;font-weight:660}.steps li.passed{color:#2c615c}.steps li.active{color:#075d55;border-bottom-color:#0a7165;font-weight:840}.steps li.issue{color:var(--bad);border-bottom-color:#a34340}
+.notice{background:#edf7f5;border:1px solid #cfe6e1;border-left:3px solid #3b8f84;border-radius:3px;padding:9px 10px;line-height:1.45;margin-bottom:12px;font-size:13px;color:#28514d}.notice.warning{background:#fff8e9;border-color:#f1deb0;border-left-color:#b17a24;color:#704b0b}.notice.error{background:#fff2f1;border-color:#efd1ce;border-left-color:#b2514c;color:#7d2a29}.notice strong{display:block;font-size:14px;margin-bottom:2px}.detail h3{font-size:15px;letter-spacing:-.035em;margin:11px 0 7px}.compare{border-collapse:collapse;width:100%;font-size:13px}.compare th,.compare td{text-align:left;padding:6px;border-bottom:1px solid #e8eeee}.compare th{color:#435d65;background:#f0f5f5;font-weight:720}.compare td:last-child{font-weight:700}.pass{color:var(--accent)}.miss{color:var(--bad)}
+.loglist{list-style:none;margin:0;padding:0}.loglist li{padding:6px 0;display:grid;grid-template-columns:61px minmax(0,1fr);gap:8px;border-bottom:1px solid #e8eeee;font-size:13px;line-height:1.36}.loglist li:last-child{border-bottom:0}.loglist time{color:#536e78;font-variant-numeric:tabular-nums;font-size:12px}.loglist strong{font-weight:700}.loglist span{display:block;font-size:12px;color:#536e78;margin-top:2px}.detail-action{margin-top:11px;display:flex;gap:7px;flex-wrap:wrap}.detail-action button{min-height:34px;padding:5px 9px;font-size:13px}.log-view .request-table th:first-child{width:19%}.log-view .request-table th:nth-child(2){width:22%}.log-view .request-table th:nth-child(3){width:25%}.log-view .request-table{table-layout:auto;min-width:490px}.log-view .request-table td{padding:13px 8px}.log-view .events{margin-bottom:16px}.empty{padding:26px 15px;color:var(--muted);font-size:14px}.foot-note{color:#536a72;font-size:12px;margin-top:13px;line-height:1.5}
+dialog{max-width:min(460px,calc(100% - 24px));width:460px;border:1px solid #c7d8dc;border-radius:13px;padding:21px;color:var(--ink);background:#fff;box-shadow:0 13px 60px #102a3945}dialog::backdrop{background:#18313f80}dialog h2{font-size:22px}dialog p{font-size:14px;line-height:1.5;color:var(--muted);margin:7px 0 14px}fieldset{border:0;padding:0;margin:0;display:grid;gap:7px}legend{font-size:14px;font-weight:750;margin-bottom:8px}.option{display:flex;align-items:center;gap:7px;border:1px solid #d7e2e3;border-radius:3px;padding:9px 8px;font-size:14px}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.toast{position:fixed;right:23px;bottom:20px;background:#172d36;color:white;border:1px solid #355961;padding:10px 13px;border-radius:3px;font-size:14px;line-height:1.45}.hidden,[hidden]{display:none!important}
+@media(max-width:1180px){.layout{grid-template-columns:196px minmax(0,1fr)}.rail{padding-left:13px;padding-right:13px}.topbar,.main{padding-left:20px;padding-right:20px}.board{grid-template-columns:minmax(0,1.12fr) minmax(310px,1fr)}}
+@media(max-width:970px){.layout{grid-template-columns:180px minmax(0,1fr)}.board{grid-template-columns:1fr}.detail{min-height:0}.main{padding-top:22px}}
+@media(max-width:630px){.layout{display:block}.rail{position:static;height:auto;padding:14px}.identity{padding:0}.rail nav{display:flex;gap:8px;margin-top:13px}.nav-label,.rail-bottom{display:none}.navbtn{padding:8px}.topbar{padding:0 14px;height:49px}.main{padding:17px 13px 23px}.pagehead{align-items:flex-start;gap:10px}.pagehead h1{font-size:27px}.pagehead p{font-size:14px}.summary{grid-template-columns:repeat(2,1fr);gap:8px}.metric strong{font-size:23px}.metric{padding:10px}.metric small{font-size:11px}.primary,.secondary{font-size:13px;padding:7px 9px}}
+.entry{min-height:100vh;display:grid;place-items:center;padding:32px 24px;background:#f1f2f3}.entry-wrap{width:min(786px,100%);display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);align-items:center;gap:20px}.entry-start,.entry-guide{border:1px solid #d6dadd;background:#fff;padding:28px}.entry-start{padding:31px}.entry-caption{color:#516472;font-size:13px;font-weight:700}.entry h1{letter-spacing:-.055em;font-size:27px;margin:7px 0 15px;padding-bottom:14px;border-bottom:2px solid #263d4b}.entry h2{font-size:18px;letter-spacing:-.035em;margin-bottom:11px}.entry p{font-size:15px;color:#475863;line-height:1.65}.entry .entry-go{display:block;width:100%;margin-top:18px;min-height:42px;border-radius:0}.entry .entry-fine{font-size:13px;margin-top:11px}.entry dl{margin:0 0 13px}.entry dl div{display:flex;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid #e4e7e9}.entry dt{font-weight:740;color:#233c4c;font-size:13px;flex-shrink:0}.entry dd{margin:0;color:#354b55;font-size:14px}.entry-guide p{font-size:13px}.top-actions{display:flex;align-items:center;gap:13px}.top-link{border:0;background:transparent;color:#3d5668;text-decoration:underline;padding:3px;font-size:13px}.top-actions .demo-label:first-child{font-size:12px}.board .panel{box-shadow:none}
+@media(max-width:650px){.entry-wrap{max-width:440px;grid-template-columns:1fr;gap:10px}.entry-start,.entry-guide{padding:22px}.summary{gap:1px}}
+
+</style>
+</head>
+<body>
+<section class="entry" id="entry" aria-labelledby="entry-title">
+  <div class="entry-wrap">
+    <section class="entry-start">
+      <span class="entry-caption">소프트캣 · 평가용 웹 시제품</span>
+      <h1 id="entry-title">연구분석 운영 플랫폼</h1>
+      <p>연구 요청을 접수하고, 기준 응답과 결과를 대조하며, 오류가 난 요청의 처리 이력을 확인하는 화면입니다.</p>
+      <button class="primary entry-go" id="enter-demo" type="button">시제품 열기</button>
+      <p class="entry-fine">계정 입력 없이 가상 자료로 체험할 수 있습니다.</p>
+    </section>
+    <section class="entry-guide"><h2>체험할 수 있는 업무</h2>
+      <dl><div><dt>R-026</dt><dd>기준 응답과 표시 결과 대조</dd></div><div><dt>R-024</dt><dd>결과 차이 발견과 검토 요청</dd></div><div><dt>R-025</dt><dd>응답 지연과 재처리 이력</dd></div></dl>
+      <p>시연 중 만든 요청과 이력은 현재 화면에서만 사용됩니다.</p>
+    </section>
+  </div>
+</section>
+<div class="layout" id="app" hidden>
+  <aside class="rail">
+    <div class="identity"><span class="mark" aria-hidden="true">R</span><div><strong>Research Ops</strong><small>연구분석 운영 콘솔</small></div></div>
+    <nav aria-label="업무 메뉴">
+      <span class="nav-label">플랫폼 운영</span>
+      <button type="button" class="navbtn" data-view="requests" aria-pressed="true"><span class="nav-symbol" aria-hidden="true">▤</span>요청 목록</button>
+      <button type="button" class="navbtn" data-view="events" aria-pressed="false"><span class="nav-symbol" aria-hidden="true">≡</span>운영 이력</button>
+    </nav>
+    <div class="rail-bottom"><strong>시제품 안내</strong><p>가상 자료로 연동 및 검수 흐름을 시연합니다.</p><button type="button" id="reset-demo">시연 기록 초기화</button></div>
+  </aside>
+  <div class="view">
+    <header class="topbar"><span>연구분석 플랫폼</span><div class="top-actions"><span class="demo-label">시연 데이터</span><button type="button" class="top-link" id="show-guide">체험 안내</button></div></header>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<dialog id="new-dialog" aria-labelledby="dialog-title">
+  <form id="new-form">
+    <h2 id="dialog-title">새 시연 요청</h2>
+    <p>샘플 응답을 재생합니다. 상황을 고른 뒤 요청 상태와 결과를 따라가 보세요.</p>
+    <fieldset><legend>시연 상황</legend>
+      <label class="option"><input type="radio" name="scenario" value="done" checked> 정상 완료</label>
+      <label class="option"><input type="radio" name="scenario" value="review"> 기준 응답과 결과 불일치</label>
+      <label class="option"><input type="radio" name="scenario" value="failed"> 외부 응답 지연</label>
+    </fieldset>
+    <div class="form-actions"><button type="button" class="secondary" id="close-dialog">닫기</button><button class="primary" type="submit">시연 요청 실행</button></div>
+  </form>
+</dialog>
+<div role="status" aria-live="polite" class="toast hidden" id="toast"></div>
+<script>
+'use strict';
+const statuses = { done:'검수 완료', review:'검토 필요', failed:'재처리 대기', running:'처리 중' };
+const initialRecords = [
+  ['R-026','기준 결과 대조','done','10:42','0.8초'],
+  ['R-025','연구 응답 오류 점검','failed','10:33','기한 초과'],
+  ['R-024','결과 항목 일치 확인','review','10:24','1.2초'],
+  ['R-023','정상 응답 재현','done','10:15','0.9초'],
+  ['R-022','요청 상태 확인','running','10:08','–'],
+  ['R-021','기준 응답 확인','done','09:58','0.8초'],
+  ['R-020','변경 버전 확인','done','09:44','1.0초'],
+];
+const main = document.getElementById('main');
+const dialog = document.getElementById('new-dialog');
+const toast = document.getElementById('toast');
+let rows, selected, filter, query, view, counter, timers = [], toastTimer;
+const e = value => String(value).replace(/[&<>"']/g,c=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const time = () => new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(new Date());
+function event(name, detail, stamp){ return {name,detail,stamp}; }
+function sample(id,title,state,stamp,duration){
+  const logs = [
+    event('요청 접수','샘플 입력의 형식을 확인했습니다.',stamp),
+    event('연구 기능 호출','가상 연동부로 요청을 전달했습니다.',stamp),
+  ];
+  if(state==='done') logs.push(event('기준 응답 대조','표시 값과 기준 값이 일치했습니다.',stamp));
+  if(state==='failed') logs.push(event('응답 지연','운영 담당에게 재처리를 배정했습니다.',stamp));
+  if(state==='review') logs.push(event('결과 차이 발견','지표 B를 대학 연구 담당 검토로 남겼습니다.',stamp));
+  return {id,title,state,stamp,duration,logs,retries:0};
+}
+function reset(){
+  timers.forEach(clearTimeout); timers = [];
+  rows = initialRecords.map(entry=>sample(...entry));
+  selected=rows[0].id; filter='all'; query=''; view='requests'; counter=27;
+  render();
+}
+const chip = status => '<span class="chip '+status+'">'+statuses[status]+'</span>';
+function showToast(message){
+  clearTimeout(toastTimer); toast.textContent=message; toast.classList.remove('hidden');
+  toastTimer=setTimeout(()=>toast.classList.add('hidden'),3000);
+}
+function visibleRows(){
+  return rows.filter(row=>(filter==='all'||filter===row.state)&&(!query||[row.id,row.title,statuses[row.state]].some(value=>value.toLowerCase().includes(query.toLowerCase()))));
+}
+function renderRows(){
+  const matched=visibleRows();
+  document.getElementById('row-count').textContent=matched.length+'건';
+  document.getElementById('request-rows').innerHTML=matched.length?matched.map(r=>
+    '<tr class="'+(r.id===selected?'selected':'')+'"><td><button class="rowbtn" data-row="'+r.id+'" type="button"><strong>'+e(r.title)+'</strong><span>'+r.id+'</span></button></td><td>'+chip(r.state)+'</td><td class="short-date">'+e(r.stamp)+'</td><td class="short-date">'+e(r.duration)+'</td></tr>'
+  ).join(''):'<tr><td colspan="4" class="empty">조건에 맞는 요청이 없습니다.</td></tr>';
+}
+function steps(r){
+  const marked = {done:3,review:3,failed:1,running:1}[r.state];
+  return '<ol class="steps" aria-label="처리 진행 단계">'+['요청 접수','연구 연동','결과 비교','운영 확인'].map((x,i)=>'<li class="'+(i<marked?'passed':i===marked?(r.state==='failed'?'issue':'active'):'')+'">'+x+'</li>').join('')+'</ol>';
+}
+const notes={
+  done:['기준 응답과 일치','가상 기준 값과 플랫폼 표시 값이 일치합니다.'],
+  review:['결과 값 확인 필요','지표 B가 기준 응답과 달라 연구 담당 확인 대상으로 남겼습니다.'],
+  failed:['연동 응답 대기시간 초과','요청은 접수됐으나 가상 연동부가 응답하지 않았습니다. 운영 담당이 다시 처리할 수 있습니다.'],
+  running:['연구 기능 응답 대기','가상 연구 기능에 요청을 전달했습니다. 처리 결과가 오면 이 목록에서 확인할 수 있습니다.']
+};
+function detail(r){
+  if(!r) return '<div class="empty">요청을 선택하면 상태와 검수 내역을 볼 수 있습니다.</div>';
+  const [title,context]=notes[r.state];
+  let comparison='';
+  if(r.state==='done'||r.state==='review'){
+    const differs=r.state==='review';
+    comparison='<h3>기준 응답과 표시 값</h3><table class="compare"><thead><tr><th>비교 항목</th><th>기준</th><th>표시</th><th>판정</th></tr></thead><tbody>'+
+    '<tr><td>처리 건수</td><td>3</td><td>3</td><td class="pass">일치</td></tr>'+
+    '<tr><td>샘플 지표 B</td><td>42</td><td>'+(differs?'44':'42')+'</td><td class="'+(differs?'miss':'pass')+'">'+(differs?'차이':'일치')+'</td></tr></tbody></table>';
+  }
+  return '<div class="detail"><div class="detail-top"><div><h2>'+e(r.title)+'</h2><span class="req-key">'+r.id+' · 가상 연구 응답</span></div>'+chip(r.state)+'</div>'+
+    steps(r)+'<div class="notice '+(r.state==='failed'?'error':r.state==='review'?'warning':'')+'"><strong>'+title+'</strong>'+context+'</div>'+
+    comparison+'<h3>처리 이력</h3><ul class="loglist">'+r.logs.slice(-3).map(x=>'<li><time>'+e(x.stamp)+'</time><div><strong>'+e(x.name)+'</strong><span>'+e(x.detail)+'</span></div></li>').join('')+'</ul>'+
+    '<div class="detail-action">'+(r.state==='failed'?'<button class="primary" id="retry" type="button">가상 재처리</button>':'')+
+    (r.state==='review'?'<button class="secondary" id="assign" type="button" '+(r.assigned?'disabled':'')+'>'+(r.assigned?'검토 요청 기록됨':'연구 담당 검토 요청')+'</button>':'')+
+    '<button class="secondary" id="show-events" type="button">운영 이력 보기</button></div></div>';
+}
+function render(){
+  document.querySelectorAll('.navbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  if(view==='events'){
+    main.innerHTML='<div class="pagehead"><div><h1>운영 이력</h1><p>요청 번호로 접수, 검토 요청과 재처리 기록을 확인합니다.</p></div><button class="secondary" type="button" id="back">요청 목록으로</button></div>'+
+     '<section class="panel log-view events"><div class="panel-head"><h2>최근 처리 기록</h2><small>최근 기록부터 표시</small></div><div class="scroll">'+
+     '<table class="request-table"><thead><tr><th>요청 번호</th><th>시각</th><th>처리 구분</th><th>기록</th></tr></thead><tbody>'+
+     rows.flatMap(r=>r.logs.map(l=>({...l,id:r.id}))).reverse().sort((a,b)=>b.stamp.localeCompare(a.stamp)).map(l=>'<tr><td><button type="button" class="rowbtn" data-row="'+l.id+'"><strong>'+l.id+'</strong></button></td><td>'+e(l.stamp)+'</td><td>'+e(l.name)+'</td><td>'+e(l.detail)+'</td></tr>').join('')+
+     '</tbody></table></div></section><p class="foot-note">이력은 이 세션의 시연 데이터입니다.</p>';
+    return;
+  }
+  const metrics=[['all','전체 요청','시연 데이터'],['done','검수 완료','기준 응답과 일치'],['review','검토 필요','기준과 표시 값에 차이'],['failed','재처리 대기','연동 오류·응답 지연']];
+  main.innerHTML='<div class="pagehead"><div><h1>연구 요청 관리</h1><p>요청 상태, 기준 응답 대조, 운영 이력을 한 화면에서 확인합니다.</p></div><button type="button" class="primary" id="new-request">새 시연 요청</button></div>'+
+   '<div class="summary" aria-label="요청 상태별 보기">'+metrics.map(([key,label,help])=>'<button type="button" class="metric" data-status="'+key+'" aria-pressed="'+(key===filter)+'"><span class="metric-label">'+label+'</span><strong>'+(key==='all'?rows.length:rows.filter(r=>r.state===key).length)+'</strong><small>'+help+'</small></button>').join('')+'</div>'+
+   '<div class="board"><section class="panel" aria-label="요청 목록"><div class="panel-head"><h2>요청 목록</h2><small id="row-count"></small></div><div class="tools"><input id="query" type="search" aria-label="요청 검색" placeholder="요청 번호 또는 작업 검색" value="'+e(query)+'"><select id="filter" aria-label="상태로 필터링"><option value="all">전체 상태</option>'+Object.entries(statuses).map(([s,label])=>'<option value="'+s+'"'+(s===filter?' selected':'')+'>'+label+'</option>').join('')+'</select></div>'+
+   '<div class="scroll"><table class="request-table"><thead><tr><th>요청 / 번호</th><th>상태</th><th>접수</th><th>처리</th></tr></thead><tbody id="request-rows"></tbody></table></div></section>'+
+   '<section class="panel" id="request-detail" aria-label="요청 상세">'+detail(rows.find(r=>r.id===selected))+'</section></div>'+
+   '<p class="foot-note">표시 값과 처리시간은 가상 응답의 예시입니다. 실제 모델 성능을 나타내는 수치는 제안서의 검증 과정에서 측정합니다.</p>';
+  renderRows();
+}
+function setView(next){ view=next; render(); }
+function pick(id){
+  selected=id;
+  if(view==='events'){filter='all';query='';setView('requests');return;}
+  renderRows();
+  document.getElementById('request-detail').innerHTML=detail(rows.find(r=>r.id===id));
+}
+function finish(r,result){
+  r.state=result;
+  r.duration=result==='failed'?'기한 초과':result==='review'?'1.2초':'0.9초';
+  if(result==='done')r.logs.push(event('기준 응답 대조','표시 값과 기준 값이 일치했습니다.',time()));
+  if(result==='review')r.logs.push(event('결과 차이 발견','대학 연구 담당 확인이 필요합니다.',time()));
+  if(result==='failed')r.logs.push(event('응답 지연','운영 담당에게 재처리를 배정했습니다.',time()));
+  render(); showToast(r.id+' '+statuses[r.state]);
+}
+function newRequest(result){
+  const r=sample('R-'+String(counter++).padStart(3,'0'),'새 샘플 요청','running',time(),'–');
+  rows.unshift(r); selected=r.id;filter='all';query='';setView('requests');
+  timers.push(setTimeout(()=>finish(r,result),1200));
+}
+document.addEventListener('click', ev=>{
+  const b=ev.target.closest('button');
+  if(!b||b.disabled) return;
+  if(b.dataset.view){setView(b.dataset.view);return;}
+  if(b.dataset.row){pick(b.dataset.row);return;}
+  if(b.dataset.status){filter=b.dataset.status;query='';const matched=visibleRows();selected=matched[0]?.id??null;render();return;}
+  if(b.id==='enter-demo'){document.getElementById('entry').hidden=true;document.getElementById('app').hidden=false;document.getElementById('new-request')?.focus({preventScroll:true});}
+  if(b.id==='show-guide'){document.getElementById('entry').hidden=false;document.getElementById('app').hidden=true;document.getElementById('enter-demo').focus({preventScroll:true});}
+  if(b.id==='reset-demo'){reset();showToast('시연 기록을 초기화했습니다.');}
+  if(b.id==='new-request')dialog.showModal();
+  if(b.id==='close-dialog')dialog.close();
+  if(b.id==='show-events')setView('events');
+  if(b.id==='back')setView('requests');
+  const r=rows.find(row=>row.id===selected);
+  if(b.id==='retry'&&r?.state==='failed'){
+    r.retries++;r.state='running';r.duration='–';r.logs.push(event('가상 재처리 시작','같은 요청 번호로 다시 전달했습니다.',time()));filter='all';render();
+    timers.push(setTimeout(()=>finish(r,'done'),1200));
+  }
+  if(b.id==='assign'&&r?.state==='review'){
+    r.assigned=true;r.logs.push(event('연구 담당 검토 요청','지표 B의 값 차이를 검토 항목으로 기록했습니다.',time()));render();showToast(r.id+' 검토 요청을 이력에 남겼습니다.');
+  }
+});
+main.addEventListener('input', ev=>{if(ev.target.id==='query'){query=ev.target.value;const matched=visibleRows();if(!matched.some(r=>r.id===selected)){selected=matched[0]?.id??null;document.getElementById('request-detail').innerHTML=detail(rows.find(r=>r.id===selected));}renderRows();}});
+main.addEventListener('change', ev=>{if(ev.target.id==='filter'){filter=ev.target.value;selected=visibleRows()[0]?.id??null;render();}});
+document.getElementById('new-form').addEventListener('submit',ev=>{
+  ev.preventDefault();const val=new FormData(ev.currentTarget).get('scenario');dialog.close();newRequest(val);
+});
+reset();
+</script>
+</body>
+</html>
