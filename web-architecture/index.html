@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="웹 기능 수정 전후, 시험 배포와 이전 버전 복구를 가상 환경에서 확인하는 평가용 시제품">
+<title>웹 변경 검수</title>
+<style>
+:root {
+  --paper: #f5f5f3;
+  --surface: #fff;
+  --rail: #efefed;
+  --ink: #272725;
+  --muted: #585853;
+  --selected: #e9e9e5;
+  --soft: #f4f4f2;
+  --button: #353533;
+  --ok: #36604c;
+  --warning: #79591e;
+  --error: #893d38;
+  font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+button, input, select { color: inherit; font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #686862;
+  outline-offset: 3px;
+}
+[hidden], .hidden { display: none !important; }
+
+.entry {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+}
+.entry-wrap {
+  width: min(790px, 100%);
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.entry-start, .entry-guide { background: var(--surface); padding: 32px; }
+.entry-caption { font-size: 13px; color: var(--muted); }
+.entry h1 { margin: 8px 0 14px; font-size: 29px; letter-spacing: -.06em; }
+.entry h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -.04em; }
+.entry p { font-size: 15px; color: var(--muted); line-height: 1.65; }
+.entry .entry-go { width: 100%; margin-top: 20px; }
+.entry .entry-fine, .entry-guide p { font-size: 13px; margin-top: 12px; }
+.entry dl { margin: 0; }
+.entry dl div { display: flex; gap: 15px; align-items: baseline; padding: 9px 0; }
+.entry dt { font-weight: 730; font-size: 13px; flex-shrink: 0; }
+.entry dd { margin: 0; font-size: 14px; color: var(--muted); }
+
+.layout { min-height: 100vh; display: grid; grid-template-columns: 199px minmax(0, 1fr); }
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 29px 17px 22px;
+  background: var(--rail);
+}
+.identity { padding: 0 9px; }
+.identity strong { display: block; font-size: 17px; letter-spacing: -.045em; }
+.identity small { display: block; margin-top: 5px; font-size: 13px; color: var(--muted); }
+.rail nav { display: grid; gap: 5px; margin-top: 34px; }
+.navbtn {
+  padding: 11px 10px;
+  border: 0;
+  text-align: left;
+  color: var(--muted);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 570;
+}
+.navbtn[aria-pressed=true], .navbtn:hover { background: #e4e4e1; color: var(--ink); }
+.navbtn[aria-pressed=true] { font-weight: 750; }
+.rail-bottom { margin-top: auto; padding: 0 9px; }
+.rail-bottom strong { font-size: 13px; }
+.rail-bottom p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 7px 0 12px; }
+.rail-bottom button, .top-link {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  padding: 3px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+.rail-bottom button:hover, .top-link:hover { color: var(--ink); }
+
+.view { min-width: 0; }
+.topbar, .top-actions { display: flex; align-items: center; justify-content: flex-end; }
+.topbar { height: 50px; padding: 0 28px; }
+.top-actions { gap: 15px; }
+.demo-label { color: var(--muted); font-size: 13px; }
+.main { max-width: 1510px; padding: 17px 28px 32px; margin: 0 auto; }
+.pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 21px; }
+.pagehead h1 { font-size: 31px; letter-spacing: -.057em; line-height: 1.2; }
+.pagehead p { margin-top: 7px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.primary, .secondary {
+  min-height: 40px;
+  border: 0;
+  border-radius: 2px;
+  padding: 8px 13px;
+  font-size: 14px;
+  font-weight: 720;
+  white-space: nowrap;
+}
+.primary { background: var(--button); color: #fff; }
+.primary:hover { background: #232321; }
+.secondary { background: #eeeeeb; }
+.secondary:hover { background: #e5e5e0; }
+.secondary:disabled { background: #f4f4f2; color: var(--muted); }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 18px; }
+.metric { border: 0; background: transparent; padding: 11px 14px; text-align: left; }
+.metric[aria-pressed=true], .metric:hover { background: var(--selected); }
+.metric-label { display: block; font-size: 14px; color: var(--muted); }
+.metric strong { display: block; font-size: 23px; line-height: 1.27; margin-top: 3px; font-weight: 730; }
+
+.board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr); align-items: start; gap: 16px; }
+.panel { min-width: 0; background: var(--surface); overflow: hidden; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 17px 17px 10px; }
+.panel-head h2 { font-size: 18px; letter-spacing: -.045em; }
+.panel-head small { font-size: 13px; color: var(--muted); }
+.tools { display: flex; gap: 8px; padding: 7px 17px 12px; }
+.tools input, .tools select {
+  height: 37px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 2px;
+  background: #f1f1ef;
+  color: var(--ink);
+  font-size: 14px;
+  min-width: 0;
+}
+.tools input { flex: 1; }
+.tools select { flex: 0 0 108px; appearance: none; text-align: center; cursor: pointer; }
+.scroll { overflow: auto; }
+.request-table { width: 100%; border-collapse: collapse; min-width: 430px; table-layout: fixed; }
+.request-table th { background: #ececea; color: var(--muted); text-align: left; font-size: 13px; padding: 9px 8px; font-weight: 680; }
+.request-table td { font-size: 14px; line-height: 1.3; padding: 11px 8px; vertical-align: middle; }
+.request-table tbody tr:nth-child(even) { background: #f8f8f7; }
+.request-table tbody tr.selected { background: var(--selected); }
+.request-table th:first-child, .request-table td:first-child { padding-left: 17px; }
+.request-table th:first-child { width: 47%; }
+.request-table th:nth-child(2) { width: 20%; }
+.request-table th:nth-child(3) { width: 18%; }
+.rowbtn { padding: 0; border: 0; text-align: left; background: transparent; width: 100%; }
+.rowbtn:hover strong { text-decoration: underline; text-underline-offset: 2px; }
+.rowbtn strong { display: block; font-size: 14px; font-weight: 690; overflow-wrap: anywhere; }
+.rowbtn span, .short-date { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rowbtn span { display: block; margin-top: 3px; }
+.short-date { white-space: nowrap; }
+.status-text { font-size: 13px; font-weight: 690; white-space: nowrap; }
+.status-text.done, .pass { color: var(--ok); }
+.status-text.review { color: var(--warning); }
+.status-text.failed, .miss { color: var(--error); }
+.status-text.running { color: var(--muted); }
+
+.detail { padding: 17px; }
+.detail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.detail-top h2 { font-size: 20px; letter-spacing: -.045em; line-height: 1.28; }
+.req-key { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; padding: 0; gap: 2px; margin: 14px 0; }
+.steps li { text-align: center; font-size: 13px; color: var(--muted); padding: 7px 2px; }
+.steps li.active { color: var(--ink); background: var(--selected); font-weight: 750; }
+.steps li.issue { color: var(--error); font-weight: 740; }
+.notice { line-height: 1.5; margin: 0 0 15px; font-size: 13px; color: var(--muted); }
+.notice strong { display: block; font-size: 15px; color: var(--ok); margin-bottom: 2px; }
+.notice.warning strong { color: var(--warning); }
+.notice.error strong { color: var(--error); }
+.detail h3 { margin: 13px 0 7px; font-size: 15px; letter-spacing: -.025em; }
+.compare { border-collapse: collapse; width: 100%; font-size: 13px; }
+.compare th, .compare td { padding: 7px 5px; text-align: left; }
+.compare th { background: #ececea; color: var(--muted); font-weight: 680; }
+.compare tbody tr:nth-child(even) { background: #f8f8f7; }
+.compare td:last-child { font-weight: 680; }
+.loglist { list-style: none; margin: 0; padding: 0; }
+.loglist li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 8px; padding: 5px 0; font-size: 13px; line-height: 1.4; }
+.loglist time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.loglist strong { font-weight: 690; }
+.loglist span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.detail-action { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.detail-action button { min-height: 34px; padding: 5px 9px; font-size: 13px; }
+.log-view .request-table { min-width: 490px; table-layout: auto; }
+.log-view .request-table th:first-child { width: 19%; }
+.log-view .request-table th:nth-child(2) { width: 16%; }
+.log-view .request-table th:nth-child(3) { width: 25%; }
+.empty { padding: 26px 17px; color: var(--muted); font-size: 14px; }
+.foot-note { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+dialog { width: min(460px, calc(100% - 24px)); padding: 23px; border: 0; border-radius: 2px; background: #fff; }
+dialog::backdrop { background: #27272580; }
+dialog h2 { font-size: 22px; }
+dialog p { margin: 7px 0 15px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+fieldset { display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 8px; font-weight: 740; font-size: 14px; }
+.option { display: flex; gap: 8px; align-items: center; background: var(--soft); padding: 9px; font-size: 14px; }
+.option input { accent-color: var(--button); }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: var(--button); color: #fff; padding: 11px 14px; font-size: 14px; }
+
+@media (max-width: 1140px) {
+  .layout { grid-template-columns: 169px minmax(0, 1fr); }
+  .rail { padding-left: 12px; padding-right: 12px; }
+  .topbar, .main { padding-left: 20px; padding-right: 20px; }
+  .board { grid-template-columns: minmax(0, 1.11fr) minmax(300px, 1fr); }
+}
+@media (max-width: 940px) {
+  .board { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .entry-wrap { max-width: 430px; grid-template-columns: 1fr; gap: 12px; }
+  .entry-start, .entry-guide { padding: 23px; }
+  .layout { display: block; }
+  .rail { position: static; height: auto; padding: 14px; }
+  .rail nav { display: flex; gap: 8px; margin-top: 11px; }
+  .identity { padding: 0; }
+  .navbtn { padding: 8px; }
+  .rail-bottom { display: none; }
+  .topbar { height: 39px; padding: 0 14px; }
+  .main { padding: 12px 13px 23px; }
+  .pagehead { align-items: flex-start; gap: 9px; }
+  .pagehead h1 { font-size: 26px; }
+  .pagehead p { font-size: 14px; }
+  .summary { grid-template-columns: repeat(2, 1fr); }
+  .metric { padding: 9px; }
+  .primary, .secondary { font-size: 13px; padding: 7px 9px; }
+}
+
+.switcher { display:flex; gap:6px; padding:3px 17px 9px; }
+.switcher button { flex:1; border:0;background:var(--soft);padding:9px;font-size:14px;font-weight:600;text-align:left; }
+.switcher button[aria-pressed=true] { background:var(--selected);font-weight:760; }
+.version-note { margin:4px 17px 8px;color:var(--muted);font-size:13px; }
+.req-count { color:var(--muted);font-size:13px;margin:4px 17px 12px; }
+.detail p { color:var(--muted);font-size:14px;line-height:1.55; }
+.detail p + p { margin-top:6px; }
+.expected { margin:15px 0; }
+.expected dt { font-size:13px;color:var(--muted);margin-bottom:5px; }
+.expected dd { margin:0 0 12px;font-size:15px;line-height:1.5; }
+.test-table { min-width:390px; }
+.test-table th:first-child { width:55%; }
+.test-table th:nth-child(2) { width:22%; }
+.test-table th:nth-child(3) { width:23%; }
+.versions { display:flex;flex-wrap:wrap;gap:25px;margin:12px 0 14px; }
+.versions div { min-width:92px; }
+.versions dt { color:var(--muted);font-size:13px; }
+.versions dd { margin:5px 0 0;font-size:20px;font-weight:720; }
+.inline-action { margin-top:13px;display:flex;flex-wrap:wrap;gap:7px; }
+.inline-action button:disabled { opacity:.56; }
+.pagehead h1:focus { outline:none; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <div class="identity"><strong>웹 변경 검수</strong><small>소프트캣 시제품</small></div>
+    <nav aria-label="시연 업무">
+      <button type="button" class="navbtn" data-view="compare" aria-pressed="true">웹 기능 비교</button>
+      <button type="button" class="navbtn" data-view="deploy" aria-pressed="false">배포·복구</button>
+    </nav>
+    <div class="rail-bottom"><p>가상 자료와 시험 환경으로 검수 절차를 시연합니다.</p><button type="button" id="reset">처음 상태로</button></div>
+  </aside>
+  <div class="view">
+    <header class="topbar"><div class="top-actions"><span class="demo-label">시연용 시험 환경</span></div></header>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const records = [
+  { id:'R-104', title:'공동연구 과제 목록', status:'공개', date:'12.18' },
+  { id:'R-103', title:'운영 자료 안내', status:'검토 중', date:'12.17' },
+  { id:'R-102', title:'연구자료 분류표', status:'공개', date:'12.16' },
+  { id:'R-101', title:'상반기 제출 자료', status:'보관', date:'12.15' },
+];
+const tests = [
+  { label:'공개 상태만 조회', status:'공개', query:'', expected:['R-104','R-102'] },
+  { label:'검토 중 자료만 조회', status:'검토 중', query:'', expected:['R-103'] },
+  { label:'공개와 검색어를 함께 적용', status:'공개', query:'분류', expected:['R-102'] },
+  { label:'전체 목록 유지', status:'전체', query:'', expected:['R-104','R-103','R-102','R-101'] },
+];
+const main=document.getElementById('main');
+const toast=document.getElementById('toast');
+let state; let toastTimer;
+const esc = text => String(text).replace(/[&<>"']/g, char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const now=()=>new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(new Date());
+
+function reset(){
+  state={view:'compare', version:'before', status:'공개', query:'', checks:null,
+    release:'ready', current:'v1.0', logs:[{time:'09:00',title:'기준 버전 확인',detail:'시험 환경에서 v1.0을 실행했습니다.'}]};
+  render();
+}
+function notify(message){
+  clearTimeout(toastTimer);
+  toast.textContent=message;
+  toast.classList.remove('hidden');
+  toastTimer=setTimeout(()=>toast.classList.add('hidden'),2600);
+}
+function filterRecords(version,status,query){
+  const search=query.trim().toLowerCase();
+  return records.filter(item=>(version==='before'||status==='전체'||status===item.status)&&(!search||[item.id,item.title].some(v=>v.toLowerCase().includes(search))));
+}
+function recordLog(title,detail){state.logs.push({time:now(),title,detail});}
+function takeTests(){
+  const checks=tests.map(test=>{
+    const actual=filterRecords('after',test.status,test.query).map(x=>x.id);
+    return {label:test.label, expected:test.expected.length, count:actual.length,
+      passed:JSON.stringify(actual)===JSON.stringify(test.expected)};
+  });
+  state.checks=checks;
+  recordLog('수정본 기능 검수',checks.filter(x=>x.passed).length+'건 통과. 상태 조건과 전체 조회를 확인했습니다.');
+  render();
+  notify('수정본 검수 결과를 기록했습니다.');
+}
+function allowed(){
+  return state.checks?.every(t=>t.passed)===true;
+}
+function selectView(view){
+  state.view=view;
+  render();
+  main.querySelector('h1').focus({preventScroll:true});
+}
+function setRelease(action){
+  if(action==='apply'&&state.release==='ready'&&allowed()){
+    state.release='applied';state.current='v1.1';
+    recordLog('시험 반영','v1.1을 시험 환경에 반영하고 목록 조회를 확인했습니다.');
+    notify('시험 환경에 v1.1을 반영했습니다.');
+  }else if(action==='fault'&&state.release==='applied'){
+    state.release='fault';
+    recordLog('이상 재현','시연용 상태 점검 오류를 기록했습니다.');
+    notify('시연용 점검 오류를 발생시켰습니다.');
+  }else if(action==='rollback'&&state.release==='fault'){
+    state.release='restored';state.current='v1.0';
+    recordLog('이전 버전 복구','v1.0으로 복구한 뒤 기존 목록 조회를 재확인했습니다.');
+    notify('v1.0으로 복구했습니다.');
+  }else{return;}
+  render();
+}
+function updateRecords(){
+  const result=filterRecords(state.version,state.status,state.query);
+  document.getElementById('record-count').textContent='조회 '+result.length+'건';
+  document.getElementById('record-rows').innerHTML=result.length?result.map(item=>
+   '<tr><td><strong>'+esc(item.title)+'</strong><div class="short-date">'+item.id+'</div></td><td class="status-text '+(item.status==='공개'?'done':item.status==='검토 중'?'review':'running')+'">'+item.status+'</td><td>'+item.date+'</td></tr>'
+  ).join(''):'<tr><td colspan="3">조회 조건에 맞는 자료가 없습니다.</td></tr>';
+}
+function checkTable(){
+  if(!state.checks) return '<p>수정본 검수를 실행하면 합의한 조건별 예상 건수와 결과를 기록합니다.</p>';
+  return '<div class="scroll"><table class="compare"><thead><tr><th>시험 항목</th><th>예상</th><th>결과</th><th>판정</th></tr></thead><tbody>'+
+   state.checks.map(t=>'<tr><td>'+esc(t.label)+'</td><td>'+t.expected+'건</td><td>'+t.count+'건</td><td class="'+(t.passed?'pass':'miss')+'">'+(t.passed?'통과':'점검')+'</td></tr>').join('')+
+   '</tbody></table></div>';
+}
+function compare(){
+  main.innerHTML='<div class="pagehead"><div><h1 tabindex="-1">웹 기능 비교</h1><p>같은 목록에서 수정 전후의 조회 결과를 비교합니다.</p></div></div>'+
+  '<div class="board"><section class="panel"><div class="panel-head"><h2>연구자료 목록</h2><small id="record-count"></small></div>'+
+  '<div class="switcher" aria-label="시험 버전"><button type="button" data-version="before" aria-pressed="'+(state.version==='before')+'">수정 전 · v1.0</button><button type="button" data-version="after" aria-pressed="'+(state.version==='after')+'">수정 후 · v1.1</button></div>'+
+  '<div class="tools"><input id="query" type="search" placeholder="자료명 또는 번호 검색" aria-label="자료 검색" value="'+esc(state.query)+'">'+
+  '<select id="status" aria-label="자료 상태">'+['전체','공개','검토 중','보관'].map(s=>'<option'+(s===state.status?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+  '<div class="scroll"><table class="request-table"><thead><tr><th>자료 / 번호</th><th>상태</th><th>등록일</th></tr></thead><tbody id="record-rows"></tbody></table></div></section>'+
+  '<section class="panel"><div class="detail"><div class="detail-top"><div><h2>상태 조건으로 자료 찾기</h2><span class="req-key">W-01 · 웹 변경 검수</span></div></div>'+
+  '<dl class="expected"><dt>수정 전</dt><dd>상태를 선택해도 전체 자료가 조회됩니다.</dd><dt>수정 후</dt><dd>상태와 검색어가 함께 적용되고, 전체 조회는 그대로 유지됩니다.</dd></dl>'+
+  '<h3>수정본 검수 결과</h3>'+checkTable()+
+  '<div class="inline-action"><button type="button" class="primary" id="run-tests">수정본 검수 실행</button><button type="button" class="secondary" data-view="deploy">배포·복구 보기</button></div></div></section></div>'+
+  '<p class="foot-note">조회 오류와 자료 목록은 수행 방법을 보여주는 시연 예시입니다.</p>';
+  updateRecords();
+}
+function deploy(){
+  const labels={ready:'반영 대기',applied:'시험 반영 완료',fault:'점검 오류',restored:'복구 완료'};
+  const summary={ready:'수정본 검수를 마치면 시험 환경에 반영할 수 있습니다.',applied:'v1.1 반영을 확인했습니다. 시연 오류를 발생시켜 복구 절차를 확인할 수 있습니다.',fault:'시험 환경에서 점검 오류가 확인됐습니다. 이전 버전으로 복구할 수 있습니다.',restored:'v1.0으로 복구하고 기존 목록이 정상적으로 조회되는지 확인했습니다.'};
+  main.innerHTML='<div class="pagehead"><div><h1 tabindex="-1">배포·복구</h1><p>승인된 수정본을 시험 환경에 반영하고, 이상이 생겼을 때의 복구를 확인합니다.</p></div></div>'+
+  '<div class="board"><section class="panel"><div class="detail"><div class="detail-top"><h2>시험 환경</h2><span class="status-text '+(state.release==='fault'?'failed':state.release==='restored'?'done':'running')+'">'+labels[state.release]+'</span></div>'+
+  '<dl class="versions"><div><dt>현재 실행</dt><dd>'+state.current+'</dd></div><div><dt>반영 대상</dt><dd>v1.1</dd></div><div><dt>이전 기준</dt><dd>v1.0</dd></div></dl>'+
+  '<p>'+summary[state.release]+'</p><div class="inline-action">'+
+  '<button type="button" class="primary" data-release="apply" '+(allowed()&&state.release==='ready'?'':'disabled')+'>시험 환경 반영</button>'+
+  '<button type="button" class="secondary" data-release="fault" '+(state.release==='applied'?'':'disabled')+'>이상 상황 재현</button>'+
+  '<button type="button" class="secondary" data-release="rollback" '+(state.release==='fault'?'':'disabled')+'>이전 버전 복구</button></div></div></section>'+
+  '<section class="panel"><div class="detail"><h2>작업 이력</h2><ul class="loglist">'+state.logs.slice().reverse().map(item=>'<li><time>'+esc(item.time)+'</time><div><strong>'+esc(item.title)+'</strong><span>'+esc(item.detail)+'</span></div></li>').join('')+'</ul></div></section></div>'+
+  '<p class="foot-note">가상 환경의 적용·복구 흐름입니다. 접속 중 실제 서버나 자료에 변경이 생기지 않습니다.</p>';
+}
+function render(){
+  document.querySelectorAll('.navbtn').forEach(button=>button.setAttribute('aria-pressed',button.dataset.view===state.view));
+  if(state.view==='compare')compare();
+  else deploy();
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button||button.disabled)return;
+  if(button.dataset.view){selectView(button.dataset.view);return;}
+  if(button.dataset.version){state.version=button.dataset.version;compare();return;}
+  if(button.id==='reset'){reset();notify('시연 기록을 초기화했습니다.');return;}
+  if(button.id==='run-tests'){takeTests();return;}
+  if(button.dataset.release)setRelease(button.dataset.release);
+});
+main.addEventListener('input',event=>{
+  if(event.target.id==='query'){state.query=event.target.value;updateRecords();}
+});
+main.addEventListener('change',event=>{
+  if(event.target.id==='status'){state.status=event.target.value;updateRecords();}
+});
+reset();
+</script>
+</body>
+</html>
