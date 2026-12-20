@@ -3,432 +3,563 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="연구 요청의 상태, 결과 대조, 장애 이력을 가상 자료로 체험하는 웹 시제품">
 <meta name="robots" content="noindex,nofollow">
-<title>연구분석 운영 콘솔</title>
+<meta name="description" content="연구 요청 등록, 기준 응답 대조와 운영 조치를 체험하는 AI의약 플랫폼 시제품">
+<title>AI의약 플랫폼 | 연구 요청</title>
 <style>
 :root {
-  --paper: #f5f5f3;
-  --surface: #fff;
-  --rail: #efefed;
-  --ink: #272725;
-  --muted: #585853;
-  --selected: #e9e9e5;
-  --soft: #f4f4f2;
-  --button: #353533;
-  --ok: #36604c;
-  --warning: #79591e;
-  --error: #893d38;
-  font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--paper);
   color-scheme: light;
-}
-
-* { box-sizing: border-box; }
-body, h1, h2, h3, p { margin: 0; }
-button, input, select { color: inherit; font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: default; }
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid #686862;
-  outline-offset: 3px;
-}
-[hidden], .hidden { display: none !important; }
-
-.entry {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 32px 24px;
-}
-.entry-wrap {
-  width: min(790px, 100%);
-  display: grid;
-  grid-template-columns: 1.14fr 1fr;
-  gap: 18px;
-  align-items: start;
-}
-.entry-start, .entry-guide { background: var(--surface); padding: 32px; }
-.entry-caption { font-size: 13px; color: var(--muted); }
-.entry h1 { margin: 8px 0 14px; font-size: 29px; letter-spacing: -.06em; }
-.entry h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -.04em; }
-.entry p { font-size: 15px; color: var(--muted); line-height: 1.65; }
-.entry .entry-go { width: 100%; margin-top: 20px; }
-.entry .entry-fine, .entry-guide p { font-size: 13px; margin-top: 12px; }
-.entry dl { margin: 0; }
-.entry dl div { display: flex; gap: 15px; align-items: baseline; padding: 9px 0; }
-.entry dt { font-weight: 730; font-size: 13px; flex-shrink: 0; }
-.entry dd { margin: 0; font-size: 14px; color: var(--muted); }
-
-.layout { min-height: 100vh; display: grid; grid-template-columns: 199px minmax(0, 1fr); }
-.rail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding: 29px 17px 22px;
-  background: var(--rail);
-}
-.identity { padding: 0 9px; }
-.identity strong { display: block; font-size: 17px; letter-spacing: -.045em; }
-.identity small { display: block; margin-top: 5px; font-size: 13px; color: var(--muted); }
-.rail nav { display: grid; gap: 5px; margin-top: 34px; }
-.navbtn {
-  padding: 11px 10px;
-  border: 0;
-  text-align: left;
-  color: var(--muted);
-  background: transparent;
-  font-size: 15px;
-  font-weight: 570;
-}
-.navbtn[aria-pressed=true], .navbtn:hover { background: #e4e4e1; color: var(--ink); }
-.navbtn[aria-pressed=true] { font-weight: 750; }
-.rail-bottom { margin-top: auto; padding: 0 9px; }
-.rail-bottom strong { font-size: 13px; }
-.rail-bottom p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 7px 0 12px; }
-.rail-bottom button, .top-link {
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  padding: 3px 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-size: 13px;
-}
-.rail-bottom button:hover, .top-link:hover { color: var(--ink); }
-
-.view { min-width: 0; }
-.topbar, .top-actions { display: flex; align-items: center; justify-content: flex-end; }
-.topbar { height: 50px; padding: 0 28px; }
-.top-actions { gap: 15px; }
-.demo-label { color: var(--muted); font-size: 13px; }
-.main { max-width: 1510px; padding: 17px 28px 32px; margin: 0 auto; }
-.pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 21px; }
-.pagehead h1 { font-size: 31px; letter-spacing: -.057em; line-height: 1.2; }
-.pagehead h1:focus { outline: none; }
-.pagehead p { margin-top: 7px; color: var(--muted); font-size: 15px; line-height: 1.55; }
-.primary, .secondary {
-  min-height: 40px;
-  border: 0;
-  border-radius: 2px;
-  padding: 8px 13px;
-  font-size: 14px;
-  font-weight: 720;
-  white-space: nowrap;
-}
-.primary { background: var(--button); color: #fff; }
-.primary:hover { background: #232321; }
-.secondary { background: #eeeeeb; }
-.secondary:hover { background: #e5e5e0; }
-.secondary:disabled { background: #f4f4f2; color: var(--muted); }
-.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 18px; }
-.metric { border: 0; background: transparent; padding: 11px 14px; text-align: left; }
-.metric[aria-pressed=true], .metric:hover { background: var(--selected); }
-.metric-label { display: block; font-size: 14px; color: var(--muted); }
-.metric strong { display: block; font-size: 23px; line-height: 1.27; margin-top: 3px; font-weight: 730; }
-
-.board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr); align-items: start; gap: 16px; }
-.panel { min-width: 0; background: var(--surface); overflow: hidden; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 17px 17px 10px; }
-.panel-head h2 { font-size: 18px; letter-spacing: -.045em; }
-.panel-head small { font-size: 13px; color: var(--muted); }
-.tools { display: flex; gap: 8px; padding: 7px 17px 12px; }
-.tools input, .tools select {
-  height: 37px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 2px;
-  background: #f1f1ef;
+  --ink: #262823;
+  --subtle: #595f55;
+  --paper: #fff;
+  --canvas: #f9f9f6;
+  --panel: #f0f1eb;
+  --selected: #e8ede3;
+  --line: #e4e6dd;
+  --green: #344a36;
+  --green-dark: #273b2a;
+  --red: #8a3d30;
+  --ochre: #795a26;
+  font-family: "Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
   color: var(--ink);
-  font-size: 14px;
-  min-width: 0;
+  background: var(--canvas);
+  font-synthesis: none;
 }
-.tools input { flex: 1; }
-.tools select { flex: 0 0 108px; appearance: none; text-align: center; cursor: pointer; }
-.scroll { overflow: auto; }
-.request-table { width: 100%; border-collapse: collapse; min-width: 430px; table-layout: fixed; }
-.request-table th { background: #ececea; color: var(--muted); text-align: left; font-size: 13px; padding: 9px 8px; font-weight: 680; }
-.request-table td { font-size: 14px; line-height: 1.3; padding: 11px 8px; vertical-align: middle; }
-.request-table tbody tr:nth-child(even) { background: #f8f8f7; }
-.request-table tbody tr.selected { background: var(--selected); }
-.request-table th:first-child, .request-table td:first-child { padding-left: 17px; }
-.request-table th:first-child { width: 47%; }
-.request-table th:nth-child(2) { width: 20%; }
-.request-table th:nth-child(3) { width: 18%; }
-.rowbtn { padding: 0; border: 0; text-align: left; background: transparent; width: 100%; }
-.rowbtn:hover strong { text-decoration: underline; text-underline-offset: 2px; }
-.rowbtn strong { display: block; font-size: 14px; font-weight: 690; overflow-wrap: anywhere; }
-.rowbtn span, .short-date { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rowbtn span { display: block; margin-top: 3px; }
-.short-date { white-space: nowrap; }
-.status-text { font-size: 13px; font-weight: 690; white-space: nowrap; }
-.status-text.done, .pass { color: var(--ok); }
-.status-text.review { color: var(--warning); }
-.status-text.failed, .miss { color: var(--error); }
-.status-text.running { color: var(--muted); }
-
-.detail { padding: 17px; }
-.detail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.detail-top h2 { font-size: 20px; letter-spacing: -.045em; line-height: 1.28; }
-.req-key { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; padding: 0; gap: 2px; margin: 14px 0; }
-.steps li { text-align: center; font-size: 13px; color: var(--muted); padding: 7px 2px; }
-.steps li.active { color: var(--ink); background: var(--selected); font-weight: 750; }
-.steps li.issue { color: var(--error); font-weight: 740; }
-.notice { line-height: 1.5; margin: 0 0 15px; font-size: 13px; color: var(--muted); }
-.notice strong { display: block; font-size: 15px; color: var(--ok); margin-bottom: 2px; }
-.notice.warning strong { color: var(--warning); }
-.notice.error strong { color: var(--error); }
-.detail h3 { margin: 13px 0 7px; font-size: 15px; letter-spacing: -.025em; }
-.compare { border-collapse: collapse; width: 100%; font-size: 13px; }
-.compare th, .compare td { padding: 7px 5px; text-align: left; }
-.compare th { background: #ececea; color: var(--muted); font-weight: 680; }
-.compare tbody tr:nth-child(even) { background: #f8f8f7; }
-.compare td:last-child { font-weight: 680; }
-.loglist { list-style: none; margin: 0; padding: 0; }
-.loglist li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 8px; padding: 5px 0; font-size: 13px; line-height: 1.4; }
-.loglist time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.loglist strong { font-weight: 690; }
-.loglist span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-.detail-action { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-.detail-action button { min-height: 34px; padding: 5px 9px; font-size: 13px; }
-.log-view .request-table { min-width: 490px; table-layout: auto; }
-.log-view .request-table th:first-child { width: 19%; }
-.log-view .request-table th:nth-child(2) { width: 16%; }
-.log-view .request-table th:nth-child(3) { width: 25%; }
-.empty { padding: 26px 17px; color: var(--muted); font-size: 14px; }
-.foot-note { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-
-dialog { width: min(460px, calc(100% - 24px)); padding: 23px; border: 0; border-radius: 2px; background: #fff; }
-dialog::backdrop { background: #27272580; }
-dialog h2 { font-size: 22px; }
-dialog p { margin: 7px 0 15px; color: var(--muted); font-size: 14px; line-height: 1.55; }
-fieldset { display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
-legend { margin-bottom: 8px; font-weight: 740; font-size: 14px; }
-.option { display: flex; gap: 8px; align-items: center; background: var(--soft); padding: 9px; font-size: 14px; }
-.option input { accent-color: var(--button); }
-.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
-.toast { position: fixed; right: 20px; bottom: 20px; background: var(--button); color: #fff; padding: 11px 14px; font-size: 14px; }
-
-@media (max-width: 1140px) {
-  .layout { grid-template-columns: 169px minmax(0, 1fr); }
-  .rail { padding-left: 12px; padding-right: 12px; }
-  .topbar, .main { padding-left: 20px; padding-right: 20px; }
-  .board { grid-template-columns: minmax(0, 1.11fr) minmax(300px, 1fr); }
+*, *::before, *::after { box-sizing:border-box; }
+body, h1, h2, h3, p, dl, dd, ol { margin:0; }
+body { min-width:280px; }
+button, input, select { font:inherit; color:inherit; }
+a { color:inherit; }
+button { border:0; cursor:pointer; }
+button:disabled { cursor:default; color:var(--subtle); background:var(--panel); }
+:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+[hidden] { display:none!important; }
+.skip { position:absolute; left:1rem; top:-4rem; z-index:5; padding:.6rem; background:var(--paper); }
+.skip:focus { top:1rem; }
+.shell { width:min(100%, 1472px); padding-inline:clamp(20px,3.15vw,52px); margin-inline:auto; }
+.mast { background:var(--paper); border-bottom:1px solid var(--line); }
+.mast-content { display:flex; align-items:center; min-height:67px; gap:24px; }
+.brand { flex:1; font-size:19px; font-weight:800; letter-spacing:-.052em; color:var(--green-dark); white-space:nowrap; text-decoration:none; }
+.nav { display:flex; align-items:center; gap:7px; }
+.nav a { padding:11px 13px; font-size:14px; font-weight:650; text-decoration:none; white-space:nowrap; color:var(--subtle); }
+.nav a:hover, .nav a[aria-current=page] { background:var(--selected); color:var(--green-dark); }
+.mast-tools { display:flex; align-items:center; gap:14px; color:var(--subtle); font-size:13px; white-space:nowrap; }
+.text-button { padding:3px 0; background:none; text-decoration:underline; text-underline-offset:3px; color:var(--green-dark); font-size:13px; font-weight:680; }
+.main { padding-top:30px; padding-bottom:28px; }
+.page-head { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:22px 26px; margin-bottom:20px; background:var(--paper); }
+.page-head h1 { font-size:34px; line-height:1.16; letter-spacing:-.06em; font-weight:820; }
+.page-head h1:focus, .detail h2:focus { outline:none; }
+.page-head p { margin-top:7px; color:var(--subtle); font-size:15px; line-height:1.5; }
+.primary, .secondary { display:inline-flex; justify-content:center; align-items:center; min-height:39px; padding:9px 15px; border:0; border-radius:2px; font-size:14px; font-weight:690; text-decoration:none; white-space:nowrap; }
+.primary { color:white; background:var(--green); }
+.primary:hover { background:var(--green-dark); }
+.secondary { background:var(--panel); color:var(--ink); }
+.secondary:hover { background:var(--selected); }
+.summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:23px; }
+.metric { background:#f0f1ec; min-height:87px; padding:12px 18px 13px; text-align:left; }
+.metric:hover, .metric[aria-pressed=true] { background:var(--selected); }
+.metric span { display:block; font-size:13px; font-weight:650; color:var(--subtle); }
+.metric strong { display:block; margin-top:3px; font-size:28px; letter-spacing:-.055em; font-variant-numeric:tabular-nums; }
+.metric strong small { font-size:15px; margin-left:3px; font-weight:680; letter-spacing:0; }
+.work { display:grid; grid-template-columns:minmax(0,1.21fr) minmax(0,1fr); gap:15px; align-items:start; }
+.panel { background:var(--paper); min-width:0; }
+.panel-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:16px 18px 11px; }
+.panel-head h2, .block-title { font-size:18px; font-weight:760; letter-spacing:-.04em; }
+.panel-head p { color:var(--subtle); font-size:13px; flex-shrink:0; }
+.filters { display:grid; grid-template-columns:minmax(0,1fr) 134px auto; gap:7px; padding:0 18px 12px; }
+.input, select { width:100%; min-width:0; min-height:40px; padding:8px 11px; background:var(--panel); border:0; border-radius:2px; font-size:14px; }
+.input::placeholder { color:var(--subtle); }
+select { appearance:none; cursor:pointer; padding-right:29px; background-image:linear-gradient(45deg,transparent 50%,#596255 50%),linear-gradient(135deg,#596255 50%,transparent 50%); background-position:calc(100% - 15px) center,calc(100% - 10px) center; background-size:5px 5px; background-repeat:no-repeat; }
+.table-scroll { overflow:auto; }
+table { width:100%; border-collapse:collapse; table-layout:fixed; text-align:left; }
+th, td { padding:9px 10px; font-size:14px; vertical-align:middle; line-height:1.36; }
+th { font-size:13px; font-weight:680; color:#4e554b; background:var(--panel); }
+td { border-bottom:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:0; }
+.requests th:first-child, .requests td:first-child { width:54%; padding-left:18px; }
+.requests th:nth-child(2) { width:25%; }
+.requests th:last-child, .requests td:last-child { padding-right:18px; text-align:right; }
+.requests tbody tr:hover, .requests tr.active { background:#f1f4ed; }
+.row-title { background:none; padding:0; display:block; text-align:left; font-size:14px; font-weight:710; line-height:1.35; overflow-wrap:anywhere; }
+.row-title:hover { text-decoration:underline; text-underline-offset:3px; color:var(--green-dark); }
+.row-title small { display:block; margin-top:1px; color:var(--subtle); font-size:12px; font-weight:520; font-variant-numeric:tabular-nums; }
+.status { font-weight:680; white-space:nowrap; }
+.status-done { color:var(--green); }
+.status-review { color:var(--ochre); }
+.status-failed { color:var(--red); }
+.status-running, .status-queued { color:var(--subtle); }
+.numeral { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.detail { padding:17px 19px 19px; scroll-margin-top:10px; }
+.detail-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.detail-head .reference { font-size:13px; color:var(--subtle); font-variant-numeric:tabular-nums; }
+.detail-head h2 { font-size:22px; line-height:1.27; letter-spacing:-.04em; margin-top:4px; overflow-wrap:anywhere; }
+.detail-head .status { font-size:14px; padding-top:4px; }
+.meta { display:flex; flex-wrap:wrap; gap:10px 26px; margin:14px 0 16px; }
+.meta dt { font-size:12px; color:var(--subtle); }
+.meta dd { font-size:14px; font-weight:650; margin-top:3px; }
+.result { margin-top:12px; }
+.result-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+.result-head h3, .timeline h3 { font-size:16px; font-weight:750; letter-spacing:-.025em; }
+.result-head p { color:var(--subtle); font-size:13px; }
+.result table th:first-child { width:39%; }
+.result table th, .result table td { padding:8px 9px; }
+.result table .different { background:#fbf4ec; }
+.match-band { display:flex; gap:3px; height:4px; margin-bottom:10px; }
+.match-band span { flex:1; background:#6d8069; }
+.match-band span.different { background:#ab684a; }
+.alert { padding:12px 13px; background:#f7f2ea; margin-top:10px; }
+.alert.neutral { background:var(--panel); }
+.alert strong { display:block; font-size:15px; letter-spacing:-.015em; }
+.alert p { margin-top:4px; color:#54584f; font-size:14px; line-height:1.5; }
+.alert.failed strong { color:var(--red); }
+.timeline { margin-top:16px; }
+.timeline ol { list-style:none; padding:0; margin-top:5px; }
+.timeline li { display:grid; grid-template-columns:50px minmax(0,1fr); gap:9px; padding:5px 0; font-size:13px; }
+.timeline time { color:var(--subtle); font-variant-numeric:tabular-nums; }
+.timeline li strong { font-weight:690; }
+.detail-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:13px; }
+.empty { padding:26px 18px; text-align:left; color:var(--subtle); font-size:14px; }
+.history-search { max-width:460px; padding:0 18px 12px; }
+.history-table { min-width:620px; }
+.history-table th:first-child, .history-table td:first-child { width:17%; padding-left:18px; }
+.history-table th:nth-child(2) { width:14%; }
+.history-table th:nth-child(3) { width:21%; }
+.foot { margin-top:14px; color:var(--subtle); font-size:13px; line-height:1.45; }
+dialog { width:min(475px, calc(100% - 30px)); border:0; border-radius:3px; padding:24px; color:var(--ink); }
+dialog::backdrop { background:rgba(24,33,24,.47); }
+dialog h2 { font-size:24px; letter-spacing:-.045em; }
+dialog p { color:var(--subtle); font-size:14px; margin-top:5px; line-height:1.55; }
+.form-field { display:block; margin-top:14px; font-size:14px; font-weight:700; }
+.form-field .input, .form-field select { margin-top:5px; font-weight:500; }
+.toast { position:fixed; z-index:3; bottom:18px; right:20px; max-width:calc(100% - 40px); padding:10px 15px; background:var(--green-dark); color:white; font-size:14px; }
+@media(max-width:930px) {
+  .mast-content { gap:12px; }
+  .work { grid-template-columns:1fr; }
+  .detail { min-height:0; }
 }
-@media (max-width: 940px) {
-  .board { grid-template-columns: 1fr; }
-}
-@media (max-width: 620px) {
-  .entry-wrap { max-width: 430px; grid-template-columns: 1fr; gap: 12px; }
-  .entry-start, .entry-guide { padding: 23px; }
-  .layout { display: block; }
-  .rail { position: static; height: auto; padding: 14px; }
-  .rail nav { display: flex; gap: 8px; margin-top: 11px; }
-  .identity { padding: 0; }
-  .navbtn { padding: 8px; }
-  .rail-bottom { display: none; }
-  .topbar { height: 39px; padding: 0 14px; }
-  .main { padding: 12px 13px 23px; }
-  .pagehead { align-items: flex-start; gap: 9px; }
-  .pagehead h1 { font-size: 26px; }
-  .pagehead p { font-size: 14px; }
-  .summary { grid-template-columns: repeat(2, 1fr); }
-  .metric { padding: 9px; }
-  .primary, .secondary { font-size: 13px; padding: 7px 9px; }
+@media(max-width:645px) {
+  .shell { padding-inline:14px; }
+  .mast-content { flex-wrap:wrap; justify-content:space-between; gap:6px; padding-block:9px; }
+  .nav { order:3; width:100%; gap:3px; }
+  .nav a { padding:8px 10px; font-size:13px; }
+  .mast-tools { gap:9px; font-size:12px; }
+  .brand { font-size:17px; }
+  .main { padding-top:14px; }
+  .page-head { padding:15px 13px; margin-bottom:11px; align-items:flex-start; flex-direction:column; }
+  .page-head h1 { font-size:28px; }
+  .page-head p { font-size:14px; }
+  .summary { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:12px; }
+  .metric { min-height:70px; padding:8px 12px; }
+  .metric strong { font-size:24px; }
+  .filters { grid-template-columns:minmax(0,1fr) 105px; padding-inline:12px; }
+  .filters button { grid-column:1/-1; justify-self:start; min-height:32px; padding:5px 9px; }
+  .panel-head, .detail { padding-inline:12px; }
+  .requests th:first-child, .requests td:first-child { padding-left:12px; width:48%; }
+  .requests th:last-child, .requests td:last-child { padding-right:12px; }
+  th, td { padding-inline:6px; font-size:13px; }
+  .detail-head h2 { font-size:19px; }
 }
 </style>
 </head>
 <body>
-<section class="entry" id="entry" aria-labelledby="entry-title">
-  <div class="entry-wrap">
-    <section class="entry-start">
-      <span class="entry-caption">소프트캣 · 평가용 웹 시제품</span>
-      <h1 id="entry-title">연구분석 운영 플랫폼</h1>
-      <p>연구 요청을 접수하고, 기준 응답과 결과를 대조하며, 오류가 난 요청의 처리 이력을 확인하는 화면입니다.</p>
-      <button class="primary entry-go" id="enter-demo" type="button">시제품 열기</button>
-      <p class="entry-fine">계정 입력 없이 가상 자료로 체험할 수 있습니다.</p>
-    </section>
-    <section class="entry-guide"><h2>체험할 수 있는 업무</h2>
-      <dl><div><dt>R-026</dt><dd>기준 응답과 표시 결과 대조</dd></div><div><dt>R-024</dt><dd>결과 차이 발견과 검토 요청</dd></div><div><dt>R-025</dt><dd>응답 지연과 재처리 이력</dd></div></dl>
-      <p>시연 중 만든 요청과 이력은 현재 화면에서만 사용됩니다.</p>
-    </section>
-  </div>
-</section>
-<div class="layout" id="app" hidden>
-  <aside class="rail">
-    <div class="identity"><strong>연구분석 플랫폼</strong><small>운영 콘솔</small></div>
-    <nav aria-label="업무 메뉴">
-      <button type="button" class="navbtn" data-view="requests" aria-pressed="true">요청 목록</button>
-      <button type="button" class="navbtn" data-view="events" aria-pressed="false">운영 이력</button>
+<a class="skip" href="#main">본문으로</a>
+<header class="mast">
+  <div class="shell mast-content">
+    <a class="brand" href="#requests">AI의약 플랫폼</a>
+    <nav class="nav" aria-label="업무 메뉴">
+      <a href="#requests" data-view="requests" aria-current="page">연구 요청</a>
+      <a href="#operations" data-view="operations">운영 대기열</a>
+      <a href="#history" data-view="history">처리 이력</a>
     </nav>
-    <div class="rail-bottom"><strong>시제품 안내</strong><p>가상 자료로 연동 및 검수 흐름을 시연합니다.</p><button type="button" id="reset-demo">시연 기록 초기화</button></div>
-  </aside>
-  <div class="view">
-    <header class="topbar"><div class="top-actions"><span class="demo-label">시연 데이터</span><button type="button" class="top-link" id="show-guide">체험 안내</button></div></header>
-    <main class="main" id="main"></main>
+    <div class="mast-tools"><span>가상 데이터</span><button type="button" class="text-button" id="reset">시연 초기화</button></div>
   </div>
-</div>
+</header>
+<main id="main" class="shell main"></main>
 <dialog id="new-dialog" aria-labelledby="dialog-title">
   <form id="new-form">
-    <h2 id="dialog-title">새 시연 요청</h2>
-    <p>샘플 응답을 재생합니다. 상황을 고른 뒤 요청 상태와 결과를 따라가 보세요.</p>
-    <fieldset><legend>시연 상황</legend>
-      <label class="option"><input type="radio" name="scenario" value="done" checked> 정상 완료</label>
-      <label class="option"><input type="radio" name="scenario" value="review"> 기준 응답과 결과 불일치</label>
-      <label class="option"><input type="radio" name="scenario" value="failed"> 외부 응답 지연</label>
-    </fieldset>
-    <div class="form-actions"><button type="button" class="secondary" id="close-dialog">닫기</button><button class="primary" type="submit">시연 요청 실행</button></div>
+    <h2 id="dialog-title">새 연구 요청</h2>
+    <p>제목을 입력하고 시연에 쓸 샘플 자료를 고르세요.</p>
+    <label class="form-field">요청명
+      <input class="input" name="title" placeholder="예: 샘플 자료 결과 재확인" maxlength="60" required>
+    </label>
+    <label class="form-field">샘플 자료
+      <select name="fixture">
+        <option value="normal">정상 응답 예시</option>
+        <option value="difference">결과 차이 예시</option>
+        <option value="timeout">응답 지연 예시</option>
+      </select>
+    </label>
+    <div class="detail-actions"><button type="submit" class="primary">요청 등록</button><button type="button" class="secondary" id="close-dialog">취소</button></div>
   </form>
 </dialog>
-<div role="status" aria-live="polite" class="toast hidden" id="toast"></div>
+<p role="status" aria-live="polite" class="toast" id="toast" hidden></p>
 <script>
 'use strict';
-const statuses = { done:'검수 완료', review:'검토 필요', failed:'재처리 대기', running:'처리 중' };
-const initialRecords = [
-  ['R-026','기준 결과 대조','done','10:42','0.8초'],
-  ['R-025','연구 응답 오류 점검','failed','10:33','기한 초과'],
-  ['R-024','결과 항목 일치 확인','review','10:24','1.2초'],
-  ['R-023','정상 응답 재현','done','10:15','0.9초'],
-  ['R-022','요청 상태 확인','running','10:08','–'],
-  ['R-021','기준 응답 확인','done','09:58','0.8초'],
-  ['R-020','변경 버전 확인','done','09:44','1.0초'],
+const labels = {
+  queued:'접수 완료', running:'처리 중', done:'검수 완료', review:'검토 필요', failed:'재처리 대기'
+};
+const fixtureLabels = {normal:'정상 응답 예시', difference:'결과 차이 예시', timeout:'응답 지연 예시'};
+const seeds = [
+  ['R-026','샘플 결과 대조','normal','done','10:42','0.8초'],
+  ['R-025','연구 응답 지연 확인','timeout','failed','10:33','기한 초과'],
+  ['R-024','결과 지표 불일치 확인','difference','review','10:24','1.2초'],
+  ['R-023','기준 응답 재현','normal','done','10:15','0.9초'],
+  ['R-022','신규 자료 접수','normal','queued','10:08','–'],
+  ['R-021','결과 필드 비교','normal','done','09:58','0.8초'],
+  ['R-020','이전 결과 재검토','normal','done','09:44','1.0초']
 ];
+const clock = new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'});
+const calendar = new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'});
 const main = document.getElementById('main');
 const dialog = document.getElementById('new-dialog');
+const form = document.getElementById('new-form');
 const toast = document.getElementById('toast');
-let rows, selected, filter, query, view, counter, timers = [], toastTimer;
-const e = value => String(value).replace(/[&<>"']/g,c=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const time = () => new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(new Date());
-function event(name, detail, stamp){ return {name,detail,stamp}; }
-function sample(id,title,state,stamp,duration){
-  const logs = [
-    event('요청 접수','샘플 입력의 형식을 확인했습니다.',stamp),
-    event('연구 기능 호출','가상 연동부로 요청을 전달했습니다.',stamp),
+const esc = value => String(value).replace(/[&<>"']/g, key => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[key]));
+const currentView = () => ['operations','history'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'requests';
+const stamp = () => clock.format(new Date());
+const timers = new Set();
+let state;
+let toastTimer;
+
+function response(fixture) {
+  return [
+    {label:'처리 건수', reference:3, display:3},
+    {label:'결과 필드 수', reference:8, display:8},
+    {label:'샘플 지표 B', reference:42, display:fixture==='difference'?44:42}
   ];
-  if(state==='done') logs.push(event('기준 응답 대조','표시 값과 기준 값이 일치했습니다.',stamp));
-  if(state==='failed') logs.push(event('응답 지연','운영 담당에게 재처리를 배정했습니다.',stamp));
-  if(state==='review') logs.push(event('결과 차이 발견','지표 B를 대학 연구 담당 검토로 남겼습니다.',stamp));
-  return {id,title,state,stamp,duration,logs,retries:0};
 }
-function reset(){
-  timers.forEach(clearTimeout); timers = [];
-  rows = initialRecords.map(entry=>sample(...entry));
-  selected=rows[0].id; filter='all'; query=''; view='requests'; counter=27;
+
+function appendEvent(record,title,detail,time=stamp(),date=calendar.format(new Date())) {
+  const order = date+'T'+time;
+  record.history.push({title,detail,time,date,order,sequence:state.sequence++});
+}
+
+function record(id,title,fixture,status,time,duration,date) {
+  return {id,title,fixture,status,time,duration,date,history:[],result:null,ops:status==='review'||status==='failed',reviewSent:false,attempts:0};
+}
+
+function buildSeed(entry) {
+  const r = record(...entry,'2026-12-18');
+  const add = (title,detail) => appendEvent(r,title,detail,r.time,r.date);
+  add('요청 접수','샘플 자료를 요청 번호에 연결');
+  if(r.status!=='queued') add('연구 기능 호출','샘플 연동부로 전달');
+  if(r.status==='done'||r.status==='review') {
+    r.result=response(r.fixture);
+    add(r.status==='done'?'결과 대조 완료':'결과 차이 발견',r.status==='done'?'기준 응답과 3개 항목 일치':'샘플 지표 B가 기준 응답과 다름');
+  }
+  if(r.status==='failed') add('응답 시간 초과','연구 기능 호출 단계에서 처리 중단');
+  return r;
+}
+
+function reset(view='requests') {
+  for(const timer of timers) clearTimeout(timer);
+  timers.clear();
+  state={
+    view, rows:[], serial:27, sequence:0,
+    requests:{query:'',filter:'all',selected:'R-026'},
+    operations:{query:'',filter:'all',selected:'R-025'},
+    historyQuery:''
+  };
+  state.rows=seeds.map(buildSeed);
   render();
 }
-const statusText = status => '<span class="status-text '+status+'">'+statuses[status]+'</span>';
-function showToast(message){
-  clearTimeout(toastTimer); toast.textContent=message; toast.classList.remove('hidden');
-  toastTimer=setTimeout(()=>toast.classList.add('hidden'),3000);
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  toast.textContent=message;
+  toast.hidden=false;
+  toastTimer=setTimeout(()=>{toast.hidden=true;},2200);
 }
-function visibleRows(){
-  return rows.filter(row=>(filter==='all'||filter===row.state)&&(!query||[row.id,row.title,statuses[row.state]].some(value=>value.toLowerCase().includes(query.toLowerCase()))));
+
+function openView(view, id) {
+  state.view=view;
+  if(id) state[view]={query:'',filter:'all',selected:id};
+  history.replaceState(null,'','#'+view);
+  render();
+  main.querySelector('h1').focus();
 }
-function renderRows(){
-  const matched=visibleRows();
-  document.getElementById('row-count').textContent=matched.length+'건';
-  document.getElementById('request-rows').innerHTML=matched.length?matched.map(r=>
-    '<tr class="'+(r.id===selected?'selected':'')+'"><td><button class="rowbtn" data-row="'+r.id+'" type="button"><strong>'+e(r.title)+'</strong><span>'+r.id+'</span></button></td><td>'+statusText(r.state)+'</td><td class="short-date">'+e(r.stamp)+'</td><td class="short-date">'+e(r.duration)+'</td></tr>'
-  ).join(''):'<tr><td colspan="4" class="empty">조건에 맞는 요청이 없습니다.</td></tr>';
+
+function statusText(status) {
+  return `<span class="status status-${status}">${labels[status]}</span>`;
 }
-function steps(r){
-  const marked = {done:3,review:3,failed:1,running:1}[r.state];
-  return '<ol class="steps" aria-label="처리 진행 단계">'+['요청 접수','연구 연동','결과 비교','운영 확인'].map((x,i)=>'<li class="'+(i<marked?'passed':i===marked?(r.state==='failed'?'issue':'active'):'')+'">'+x+'</li>').join('')+'</ol>';
+function matches(values,q) {
+  const term=q.trim().toLocaleLowerCase('ko-KR');
+  return !term||values.some(value=>value.toLocaleLowerCase('ko-KR').includes(term));
 }
-const notes={
-  done:['기준 응답과 일치','가상 기준 값과 플랫폼 표시 값이 일치합니다.'],
-  review:['결과 값 확인 필요','지표 B가 기준 응답과 달라 연구 담당 확인 대상으로 남겼습니다.'],
-  failed:['연동 응답 대기시간 초과','요청은 접수됐으나 가상 연동부가 응답하지 않았습니다. 운영 담당이 다시 처리할 수 있습니다.'],
-  running:['연구 기능 응답 대기','가상 연구 기능에 요청을 전달했습니다. 처리 결과가 오면 이 목록에서 확인할 수 있습니다.']
-};
-function detail(r){
-  if(!r) return '<div class="empty">요청을 선택하면 상태와 검수 내역을 볼 수 있습니다.</div>';
-  const [title,context]=notes[r.state];
-  let comparison='';
-  if(r.state==='done'||r.state==='review'){
-    const differs=r.state==='review';
-    comparison='<h3>기준 응답과 표시 값</h3><table class="compare"><thead><tr><th>비교 항목</th><th>기준</th><th>표시</th><th>판정</th></tr></thead><tbody>'+
-    '<tr><td>처리 건수</td><td>3</td><td>3</td><td class="pass">일치</td></tr>'+
-    '<tr><td>샘플 지표 B</td><td>42</td><td>'+(differs?'44':'42')+'</td><td class="'+(differs?'miss':'pass')+'">'+(differs?'차이':'일치')+'</td></tr></tbody></table>';
+function queue() {
+  return state.view==='operations'?state.rows.filter(row=>row.ops):state.rows;
+}
+function metrics() {
+  return state.view==='operations'
+    ? [['all','전체 이슈'],['failed','재처리 대기'],['review','검토 필요'],['done','조치 완료']]
+    : [['all','전체 요청'],['done','검수 완료'],['review','검토 필요'],['failed','재처리 대기']];
+}
+function activeRows() {
+  const {filter,query}=state[state.view];
+  return queue().filter(row=>(filter==='all'||filter===row.status)
+    && matches([row.title,row.id,labels[row.status]],query));
+}
+function moreHistory(row) {
+  return `<button class="secondary" type="button" data-history="${row.id}">요청 이력 보기</button>`;
+}
+
+function resultTable(row) {
+  const passed=row.result.filter(item=>item.reference===item.display).length;
+  return `<section class="result" aria-label="기준 응답 비교">
+    <div class="result-head"><h3>기준 응답 비교</h3><p>${passed} / ${row.result.length}개 항목 일치</p></div>
+    <div class="match-band" aria-hidden="true">${row.result.map(item=>`<span class="${item.reference===item.display?'':'different'}"></span>`).join('')}</div>
+    <table><thead><tr><th scope="col">항목</th><th scope="col">기준값</th><th scope="col">표시값</th><th scope="col">판정</th></tr></thead>
+    <tbody>${row.result.map(item=>{
+      const equal=item.reference===item.display;
+      return `<tr class="${equal?'':'different'}"><td>${item.label}</td><td class="numeral">${item.reference}</td>
+        <td class="numeral">${item.display}</td><td class="status ${equal?'status-done':'status-review'}">${equal?'일치':'불일치'}</td></tr>`;
+    }).join('')}</tbody></table>
+  </section>`;
+}
+
+function stageSummary(row) {
+  if(row.result) return resultTable(row);
+  if(row.status==='failed') return `<div class="alert failed"><strong>연구 기능 응답 시간 초과</strong>
+    <p>요청은 접수됐고, 연구 기능 호출 단계에서 응답을 받지 못했습니다. 같은 요청 번호로 다시 처리할 수 있습니다.</p></div>`;
+  const title=row.status==='running'?'샘플 응답 대기 중':'요청 접수 완료';
+  const text=row.status==='running'?'샘플 응답을 기다리는 중입니다.':'등록된 샘플 요청입니다.';
+  return `<div class="alert neutral"><strong>${title}</strong><p>${text}</p></div>`;
+}
+
+function renderDetail(row) {
+  if(!row) return '<p class="empty">목록에서 확인할 요청을 선택하세요.</p>';
+  let action='';
+  if(row.status==='failed') {
+    action=state.view==='operations'
+      ? `<button class="primary" type="button" data-retry="${row.id}">재처리 실행</button>`
+      : `<button class="secondary" type="button" data-open-ops="${row.id}">운영 대기열에서 보기</button>`;
   }
-  return '<div class="detail"><div class="detail-top"><div><h2>'+e(r.title)+'</h2><span class="req-key">'+r.id+' · 가상 연구 응답</span></div>'+statusText(r.state)+'</div>'+
-    steps(r)+'<div class="notice '+(r.state==='failed'?'error':r.state==='review'?'warning':'')+'"><strong>'+title+'</strong>'+context+'</div>'+
-    comparison+'<h3>처리 이력</h3><ul class="loglist">'+r.logs.slice(-3).map(x=>'<li><time>'+e(x.stamp)+'</time><div><strong>'+e(x.name)+'</strong><span>'+e(x.detail)+'</span></div></li>').join('')+'</ul>'+
-    '<div class="detail-action">'+(r.state==='failed'?'<button class="primary" id="retry" type="button">가상 재처리</button>':'')+
-    (r.state==='review'?'<button class="secondary" id="assign" type="button" '+(r.assigned?'disabled':'')+'>'+(r.assigned?'검토 요청 기록됨':'연구 담당 검토 요청')+'</button>':'')+
-    '<button class="secondary" id="show-events" type="button">운영 이력 보기</button></div></div>';
+  if(row.status==='review'&&state.view==='requests') {
+    action=`<button class="primary" type="button" data-review="${row.id}" ${row.reviewSent?'disabled':''}>${row.reviewSent?'검토 요청 기록됨':'검토 요청'}</button>`;
+  }
+  return `<div class="detail-head"><div><p class="reference">${row.id}</p><h2 id="detail-title" tabindex="-1">${esc(row.title)}</h2></div>${statusText(row.status)}</div>
+    <dl class="meta">
+      <div><dt>입력 자료</dt><dd>${fixtureLabels[row.fixture]}</dd></div>
+      <div><dt>접수 시각</dt><dd class="numeral">${row.date.slice(5).replace('-','.')} ${row.time}</dd></div>
+      <div><dt>샘플 처리시간</dt><dd class="numeral">${row.duration}</dd></div>
+    </dl>
+    ${stageSummary(row)}
+    <section class="timeline" aria-label="최근 처리">
+      <h3>최근 처리</h3>
+      <ol>${row.history.slice(-3).reverse().map(event=>`<li><time>${event.time}</time><strong>${event.title}</strong></li>`).join('')}</ol>
+    </section>
+    <div class="detail-actions">${action}${moreHistory(row)}</div>`;
 }
-function render(){
-  document.querySelectorAll('.navbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
-  if(view==='events'){
-    main.innerHTML='<div class="pagehead"><div><h1>운영 이력</h1><p>요청 번호로 접수, 검토 요청과 재처리 기록을 확인합니다.</p></div><button class="secondary" type="button" id="back">요청 목록으로</button></div>'+
-     '<section class="panel log-view events"><div class="panel-head"><h2>최근 처리 기록</h2><small>최근 기록부터 표시</small></div><div class="scroll">'+
-     '<table class="request-table"><thead><tr><th>요청 번호</th><th>시각</th><th>처리 구분</th><th>기록</th></tr></thead><tbody>'+
-     rows.flatMap(r=>r.logs.map(l=>({...l,id:r.id}))).reverse().sort((a,b)=>b.stamp.localeCompare(a.stamp)).map(l=>'<tr><td><button type="button" class="rowbtn" data-row="'+l.id+'"><strong>'+l.id+'</strong></button></td><td>'+e(l.stamp)+'</td><td>'+e(l.name)+'</td><td>'+e(l.detail)+'</td></tr>').join('')+
-     '</tbody></table></div></section><p class="foot-note">이력은 이 세션의 시연 데이터입니다.</p>';
+
+function updateBoard() {
+  const filterState=state[state.view];
+  const rows=activeRows();
+  if(!rows.some(row=>row.id===filterState.selected)) filterState.selected=rows[0]?.id??null;
+  const selected=filterState.selected;
+  document.querySelectorAll('[data-metric]').forEach(button=>{
+    const key=button.dataset.metric;
+    button.setAttribute('aria-pressed',String(key===filterState.filter));
+    button.querySelector('[data-count]').textContent=queue().filter(row=>key==='all'||row.status===key).length;
+  });
+  document.getElementById('result-count').textContent=rows.length+'건';
+  document.getElementById('requests-body').innerHTML=rows.length
+    ? rows.map(row=>`<tr class="${selected===row.id?'active':''}">
+      <td><button type="button" class="row-title" data-row="${row.id}" aria-pressed="${selected===row.id}">${esc(row.title)}<small>${row.id}</small></button></td>
+      <td>${statusText(row.status)}</td><td class="numeral">${row.time}</td></tr>`).join('')
+    : '<tr><td class="empty" colspan="3">검색 조건에 맞는 요청이 없어요.</td></tr>';
+  document.getElementById('detail').innerHTML=renderDetail(rows.find(row=>row.id===selected));
+}
+
+function renderBoard() {
+  const ops=state.view==='operations';
+  const filterState=state[state.view];
+  const statusOptions=Object.entries(labels).map(([key,label])=>`<option value="${key}" ${filterState.filter===key?'selected':''}>${label}</option>`).join('');
+  main.innerHTML=`<div class="page-head">
+    <div><h1 tabindex="-1">${ops?'운영 대기열':'연구 요청'}</h1>
+    <p>${ops?'응답 지연과 결과 차이가 발생한 요청을 처리하는 운영 화면입니다.':'등록한 요청의 진행 상태와 연구 결과를 한 곳에서.'}</p></div>
+    ${ops?'':'<button type="button" class="primary" id="new-request">새 연구 요청</button>'}
+  </div>
+  <div class="summary" aria-label="상태별 요청 보기">${metrics().map(([key,label])=>`<button type="button" class="metric" data-metric="${key}" aria-pressed="false">
+    <span>${label}</span><strong><b data-count></b><small>건</small></strong></button>`).join('')}</div>
+  <div class="work">
+    <section class="panel" aria-labelledby="board-title">
+      <div class="panel-head"><h2 id="board-title">${ops?'조치 대상':'요청 목록'}</h2><p id="result-count" aria-live="polite"></p></div>
+      <div class="filters"><input id="request-query" class="input" type="search" aria-label="요청 검색" placeholder="요청명 또는 번호" value="${esc(filterState.query)}">
+        <select id="status-filter" aria-label="상태 필터"><option value="all">전체 상태</option>${statusOptions}</select>
+        <button class="secondary" type="button" id="clear-filters">초기화</button></div>
+      <div class="table-scroll"><table class="requests"><thead><tr><th scope="col">요청명</th><th scope="col">상태</th><th scope="col">접수</th></tr></thead>
+      <tbody id="requests-body"></tbody></table></div>
+    </section>
+    <section class="panel detail" id="detail" aria-label="선택한 요청 상세"></section>
+  </div>
+  <p class="foot">시연용 샘플 응답입니다. 등록과 조치 기록은 이 화면을 새로 열면 초기화됩니다.</p>`;
+  updateBoard();
+}
+
+function updateHistory() {
+  const rows=state.rows.flatMap(row=>row.history.map(event=>({...event,id:row.id})))
+    .filter(event=>matches([event.id,event.title,event.detail],state.historyQuery))
+    .sort((a,b)=>b.order.localeCompare(a.order)||b.sequence-a.sequence);
+  document.getElementById('event-count').textContent=rows.length+'건';
+  document.getElementById('history-body').innerHTML=rows.length
+    ? rows.map(event=>`<tr><td class="numeral">${event.date} ${event.time}</td>
+      <td><button class="row-title" type="button" data-history-row="${event.id}">${event.id}</button></td>
+      <td>${event.title}</td><td>${event.detail}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">검색 조건에 맞는 이력이 없어요.</td></tr>';
+}
+
+function renderHistory() {
+  main.innerHTML=`<div class="page-head"><div><h1 tabindex="-1">처리 이력</h1><p>접수부터 검토와 재처리까지 요청 번호별로 조회.</p></div></div>
+    <section class="panel" aria-labelledby="history-title">
+      <div class="panel-head"><h2 id="history-title">요청별 기록</h2><p id="event-count" aria-live="polite"></p></div>
+      <div class="history-search"><input id="history-query" type="search" class="input" aria-label="이력 검색" placeholder="요청 번호 또는 처리 내용" value="${esc(state.historyQuery)}"></div>
+      <div class="table-scroll"><table class="history-table"><thead><tr><th scope="col">일시</th><th scope="col">요청 번호</th><th scope="col">처리 구분</th><th scope="col">내용</th></tr></thead><tbody id="history-body"></tbody></table></div>
+    </section>`;
+  updateHistory();
+}
+
+function render() {
+  const view=state.view;
+  document.querySelectorAll('.nav a').forEach(link=>{
+    if(link.dataset.view===view) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  if(view==='history') renderHistory(); else renderBoard();
+  document.title='AI의약 플랫폼 | '+main.querySelector('h1').textContent;
+}
+
+function refresh() {
+  if(state.view==='history') updateHistory(); else updateBoard();
+}
+
+function resolve(row, fixture) {
+  if(fixture==='timeout') {
+    row.status='failed';
+    row.ops=true;
+    row.duration='기한 초과';
+    appendEvent(row,'응답 시간 초과','연구 기능 호출 단계에서 처리 중단');
+  } else {
+    row.result=response(fixture);
+    const same=row.result.every(item=>item.reference===item.display);
+    row.status=same?'done':'review';
+    row.ops=row.ops||!same;
+    row.duration=same?'0.9초':'1.2초';
+    if(same) appendEvent(row,row.attempts?'재처리 완료':'결과 대조 완료','기준 응답과 3개 항목 일치');
+    else appendEvent(row,'결과 차이 발견','샘플 지표 B가 기준 응답과 다름');
+  }
+  refresh();
+  notify(row.id+' '+labels[row.status]);
+}
+
+function run(row, fixture) {
+  const timer=setTimeout(()=>{
+    timers.delete(timer);
+    resolve(row,fixture);
+  },900);
+  timers.add(timer);
+}
+
+document.getElementById('reset').addEventListener('click',()=>{
+  history.replaceState(null,'','#requests');
+  reset();
+  notify('시연 기록을 초기화했어요.');
+});
+window.addEventListener('hashchange',()=>{
+  const view=currentView();
+  if(location.hash==='#main'||view===state.view) return;
+  state.view=view;
+  render();
+  main.querySelector('h1').focus();
+});
+
+main.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button||button.disabled) return;
+  const data=button.dataset;
+  if(data.metric) {
+    state[state.view].filter=data.metric;
+    document.getElementById('status-filter').value=data.metric;
+    updateBoard();
+  } else if(data.row) {
+    state[state.view].selected=data.row;
+    updateBoard();
+    document.getElementById('detail-title')?.focus({preventScroll:innerWidth>930});
+  } else if(data.history) {
+    state.historyQuery=data.history;
+    openView('history');
+  } else if(data.historyRow) {
+    openView('requests',data.historyRow);
+  } else if(data.openOps) {
+    openView('operations',data.openOps);
+  } else if(data.retry) {
+    const row=state.rows.find(item=>item.id===data.retry);
+    if(state.view!=='operations'||row?.status!=='failed') return;
+    row.attempts++;
+    row.status='running';
+    row.duration='–';
+    appendEvent(row,'재처리 시작','같은 요청 번호로 샘플 응답 다시 호출');
+    state.operations.filter='all';
+    document.getElementById('status-filter').value='all';
+    updateBoard();
+    run(row,'normal');
+  } else if(data.review) {
+    const row=state.rows.find(item=>item.id===data.review);
+    if(row?.status!=='review'||row.reviewSent) return;
+    row.reviewSent=true;
+    appendEvent(row,'연구 담당 검토 요청','샘플 지표 B의 값 차이를 검토 대상으로 기록');
+    updateBoard();
+    notify(row.id+' 검토 요청을 기록했어요.');
+  } else if(button.id==='new-request') {
+    form.reset();
+    dialog.showModal();
+    form.elements.title.focus();
+  } else if(button.id==='clear-filters') {
+    const filters=state[state.view];
+    filters.filter='all';
+    filters.query='';
+    document.getElementById('request-query').value='';
+    document.getElementById('status-filter').value='all';
+    updateBoard();
+  }
+});
+main.addEventListener('input',event=>{
+  if(event.target.id==='request-query') {
+    state[state.view].query=event.target.value;
+    updateBoard();
+  }
+  if(event.target.id==='history-query') {
+    state.historyQuery=event.target.value;
+    updateHistory();
+  }
+});
+main.addEventListener('change',event=>{
+  if(event.target.id!=='status-filter') return;
+  state[state.view].filter=event.target.value;
+  updateBoard();
+});
+document.getElementById('close-dialog').addEventListener('click',()=>dialog.close());
+form.elements.title.addEventListener('input',()=>form.elements.title.setCustomValidity(''));
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const input=new FormData(form);
+  const title=input.get('title').trim();
+  const fixture=input.get('fixture');
+  if(!title) {
+    form.elements.title.setCustomValidity('요청명을 입력하세요.');
+    form.reportValidity();
     return;
   }
-  const metrics=[['all','전체 요청'],['done','검수 완료'],['review','검토 필요'],['failed','재처리 대기']];
-  main.innerHTML='<div class="pagehead"><div><h1 id="request-title" tabindex="-1">연구 요청 관리</h1><p>요청 상태, 기준 응답 대조, 운영 이력을 한 화면에서 확인합니다.</p></div><button type="button" class="primary" id="new-request">새 시연 요청</button></div>'+
-   '<div class="summary" aria-label="요청 상태별 보기">'+metrics.map(([key,label])=>'<button type="button" class="metric" data-status="'+key+'" aria-pressed="'+(key===filter)+'"><span class="metric-label">'+label+'</span><strong>'+(key==='all'?rows.length:rows.filter(r=>r.state===key).length)+'</strong></button>').join('')+'</div>'+
-   '<div class="board"><section class="panel" aria-label="요청 목록"><div class="panel-head"><h2>요청 목록</h2><small id="row-count"></small></div><div class="tools"><input id="query" type="search" aria-label="요청 검색" placeholder="요청 번호 또는 작업 검색" value="'+e(query)+'"><select id="filter" aria-label="상태로 필터링"><option value="all">전체 상태</option>'+Object.entries(statuses).map(([s,label])=>'<option value="'+s+'"'+(s===filter?' selected':'')+'>'+label+'</option>').join('')+'</select></div>'+
-   '<div class="scroll"><table class="request-table"><thead><tr><th>요청 / 번호</th><th>상태</th><th>접수</th><th>처리</th></tr></thead><tbody id="request-rows"></tbody></table></div></section>'+
-   '<section class="panel" id="request-detail" aria-label="요청 상세">'+detail(rows.find(r=>r.id===selected))+'</section></div>'+
-   '<p class="foot-note">표시 값과 처리시간은 시연용 예시입니다.</p>';
-  renderRows();
-}
-function setView(next){ view=next; render(); }
-function pick(id){
-  selected=id;
-  if(view==='events'){filter='all';query='';setView('requests');return;}
-  renderRows();
-  document.getElementById('request-detail').innerHTML=detail(rows.find(r=>r.id===id));
-}
-function finish(r,result){
-  r.state=result;
-  r.duration=result==='failed'?'기한 초과':result==='review'?'1.2초':'0.9초';
-  if(result==='done')r.logs.push(event('기준 응답 대조','표시 값과 기준 값이 일치했습니다.',time()));
-  if(result==='review')r.logs.push(event('결과 차이 발견','대학 연구 담당 확인이 필요합니다.',time()));
-  if(result==='failed')r.logs.push(event('응답 지연','운영 담당에게 재처리를 배정했습니다.',time()));
-  render(); showToast(r.id+' '+statuses[r.state]);
-}
-function newRequest(result){
-  const r=sample('R-'+String(counter++).padStart(3,'0'),'새 샘플 요청','running',time(),'–');
-  rows.unshift(r); selected=r.id;filter='all';query='';setView('requests');
-  timers.push(setTimeout(()=>finish(r,result),1200));
-}
-document.addEventListener('click', ev=>{
-  const b=ev.target.closest('button');
-  if(!b||b.disabled) return;
-  if(b.dataset.view){setView(b.dataset.view);return;}
-  if(b.dataset.row){pick(b.dataset.row);return;}
-  if(b.dataset.status){filter=b.dataset.status;query='';const matched=visibleRows();selected=matched[0]?.id??null;render();return;}
-  if(b.id==='enter-demo'){document.getElementById('entry').hidden=true;document.getElementById('app').hidden=false;document.getElementById('request-title')?.focus({preventScroll:true});}
-  if(b.id==='show-guide'){document.getElementById('entry').hidden=false;document.getElementById('app').hidden=true;document.getElementById('enter-demo').focus({preventScroll:true});}
-  if(b.id==='reset-demo'){reset();showToast('시연 기록을 초기화했습니다.');}
-  if(b.id==='new-request')dialog.showModal();
-  if(b.id==='close-dialog')dialog.close();
-  if(b.id==='show-events')setView('events');
-  if(b.id==='back')setView('requests');
-  const r=rows.find(row=>row.id===selected);
-  if(b.id==='retry'&&r?.state==='failed'){
-    r.retries++;r.state='running';r.duration='–';r.logs.push(event('가상 재처리 시작','같은 요청 번호로 다시 전달했습니다.',time()));filter='all';render();
-    timers.push(setTimeout(()=>finish(r,'done'),1200));
-  }
-  if(b.id==='assign'&&r?.state==='review'){
-    r.assigned=true;r.logs.push(event('연구 담당 검토 요청','지표 B의 값 차이를 검토 항목으로 기록했습니다.',time()));render();showToast(r.id+' 검토 요청을 이력에 남겼습니다.');
-  }
+  const id='R-'+String(state.serial++).padStart(3,'0');
+  const row=record(id,title,fixture,'running',stamp(),'–',calendar.format(new Date()));
+  appendEvent(row,'요청 접수','샘플 자료를 요청 번호에 연결');
+  appendEvent(row,'연구 기능 호출','샘플 연동부로 전달');
+  state.rows.unshift(row);
+  dialog.close();
+  openView('requests',id);
+  run(row,fixture);
 });
-main.addEventListener('input', ev=>{if(ev.target.id==='query'){query=ev.target.value;const matched=visibleRows();if(!matched.some(r=>r.id===selected)){selected=matched[0]?.id??null;document.getElementById('request-detail').innerHTML=detail(rows.find(r=>r.id===selected));}renderRows();}});
-main.addEventListener('change', ev=>{if(ev.target.id==='filter'){filter=ev.target.value;selected=visibleRows()[0]?.id??null;render();}});
-document.getElementById('new-form').addEventListener('submit',ev=>{
-  ev.preventDefault();const val=new FormData(ev.currentTarget).get('scenario');dialog.close();newRequest(val);
-});
-reset();
+
+reset(currentView());
 </script>
 </body>
 </html>
